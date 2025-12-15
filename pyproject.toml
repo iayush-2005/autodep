@@ -4,28 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "autodep"
-version = "0.0.1"
-description = "Automatically detect, install, and export missing Python dependencies for any project."
+version = "0.1.0"
+description = "Multi-language dependency manager (Python, with Node/Rust support planned)."
 readme = "README.md"
 authors = [
     { name = "Ayush Thakur" }
 ]
 license = { text = "MIT" }
 requires-python = ">=3.7"
+dependencies = [
+    "rich",
+    "packaging",
+    "tomli"
+]
 
 [project.scripts]
 autodep = "autodep.cli:main"
+autodep-gui = "launch:main"
 
 [tool.setuptools]
-packages = ["autodep"]
+packages = ["autodep", "autodep.core", "autodep.adapters"]
 include-package-data = true
 
 [tool.pytest.ini_options]
 addopts = "-ra -q"
-testpaths = [
-    "tests"
-]
-
-[tool.flake8]
-max-line-length = 100
-
+testpaths = ["tests"]

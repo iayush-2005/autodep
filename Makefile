@@ -1,50 +1,34 @@
-# Makefile for autodep
+# Makefile for autodep reboot
 
-# Virtual environment activation
 VENV = .venv
 PYTHON = $(VENV)/bin/python
 PIP = $(VENV)/bin/pip
 
-.PHONY: help install run test format lint clean
+.PHONY: help install run test format clean
 
 help:
-	@echo "📦  autodep Makefile Commands:"
-	@echo "make install   → Setup venv and install the project"
-	@echo "make run       → Run the autodep CLI tool"
-	@echo "make test      → Run pytest on test suite"
-	@echo "make format    → Auto-format code using black"
-	@echo "make lint      → Run lint checks with flake8"
-	@echo "make clean     → Remove venv and __pycache__ files"
+	@echo "📦 autodep Makefile"
+	@echo "make install   - Setup venv and install dependencies"
+	@echo "make run       - Run the CLI"
+	@echo "make test      - Run tests"
+	@echo "make format    - Format code (black)"
+	@echo "make clean     - Remove artifacts"
 
 install:
-	@echo "🚀 Setting up virtual environment and installing project..."
-	@python3 -m venv $(VENV)
-	@$(PIP) install --upgrade pip
-	@$(PIP) install -e .
-	@$(PIP) install -r requirements-dev.txt || true
+	python3 -m venv $(VENV)
+	$(PIP) install --upgrade pip
+	$(PIP) install -r requirements.txt
+	$(PIP) install -r requirements-dev.txt
+	$(PIP) install -e .
 
 run:
-	@echo "🎯 Running autodep..."
-	@$(VENV)/bin/python -m autodep.cli
+	$(PYTHON) launch.py
 
 test:
-	@echo "🧪 Running tests..."
-	@$(PYTHON) -m pytest -v tests/
+	$(PYTHON) -m pytest tests/
 
 format:
-	@echo "🧼 Formatting code with black..."
-	@$(PYTHON) -m black autodep/ tests/
-
-lint:
-	@echo "🔎 Linting code with flake8..."
-	@$(PYTHON) -m flake8 autodep/ tests/
+	$(PYTHON) -m black autodep/ tests/
 
 clean:
-	@echo "🧹 Cleaning up..."
-	@rm -rf $(VENV) __pycache__ */__pycache__ .pytest_cache .mypy_cache
-
-# Auto-fix lint issues
-fix-lint:
-	@echo "🔧 Auto-fixing lint issues..."
-	@.venv/bin/autopep8 --in-place --aggressive --aggressive --recursive autodep
-	@.venv/bin/isort autodep
+	rm -rf $(VENV) __pycache__ */__pycache__ *.egg-info .pytest_cache

@@ -1,13 +1,17 @@
-# autodep/logger.py
-
+"""
+Centralized logging configuration.
+"""
 import logging
+from rich.logging import RichHandler
 
-def get_logger(name="autodep") -> logging.Logger:
-    logger = logging.getLogger(name)
-    if not logger.handlers:
-        logger.setLevel(logging.INFO)
-        ch = logging.StreamHandler()
-        formatter = logging.Formatter("[%(levelname)s] %(message)s")
-        ch.setFormatter(formatter)
-        logger.addHandler(ch)
-    return logger
+def get_logger(name: str) -> logging.Logger:
+    """
+    Return a logger configured with Rich for pretty output.
+    """
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(message)s",
+        datefmt="[%X]",
+        handlers=[RichHandler(markup=True, show_path=False)]
+    )
+    return logging.getLogger(f"autodep.{name}")

@@ -24,3 +24,37 @@
 git clone https://github.com/your-username/autodep.git
 cd autodep
 make install
+```
+
+## 📋 Usage
+
+```bash
+# Run autodep on the current directory
+autodep
+
+# Run autodep on a specific directory
+autodep /path/to/your/project
+```
+
+## 🧰 Development
+
+```bash
+# Install development dependencies
+make install
+
+# Run tests
+make test
+
+# Format code
+make format
+
+# Lint code
+make lint
+
+# Clean up
+make clean
+```
+
+## 📄 License
+
+MIT License

@@ -1,22 +1,20 @@
 @echo off
-echo 🚀 Starting autodep project...
+:: Autodep Windows Launcher
+:: This script opens a command prompt window and runs the autodep tool
 
-IF NOT EXIST .venv (
-    echo 📦 Creating virtual environment...
-    python -m venv .venv
+echo Starting autodep...
+
+:: Check if Python is installed
+where python >nul 2>nul
+if %ERRORLEVEL% neq 0 (
+    echo Python is not installed or not in PATH.
+    echo Please install Python from https://www.python.org/downloads/
+    pause
+    exit /b 1
 )
 
-echo 🔒 Activating virtual environment...
-call .venv\Scripts\activate.bat
+:: Run the launch script
+python "%~dp0launch.py"
 
-echo ⬆️ Upgrading pip and installing project...
-pip install --upgrade pip
-
-IF EXIST requirements-dev.txt (
-    pip install -r requirements-dev.txt
-)
-
-pip install -e .
-
-echo 🎯 Running autodep CLI...
-python -m autodep.cli
+:: Exit with the same exit code as the Python script
+exit /b %ERRORLEVEL%

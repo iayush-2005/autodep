@@ -1,62 +1,46 @@
-"""
-Core Interface for Autodep Language Adapters.
-"""
+"""Adapter contract for language support."""
 from abc import ABC, abstractmethod
-from typing import List, Tuple
 from pathlib import Path
+from typing import Iterable
+
+from autodep.core.config import Config
+from autodep.core.models import CheckResult, DependencyCandidate, InstallPlan, InstallResult, ScanResult
 
 class BaseAdapter(ABC):
-    """
-    Abstract Base Class for Language Adapters.
-
-    Any supported language (Python, Node, Rust, etc.) must implement
-    this interface to work with the Autodep CLI.
-    """
+    """Language adapters implement detection, scanning, checking, and installs."""
 
     @property
     @abstractmethod
     def name(self) -> str:
-        """Return the display name of the language (e.g., 'Python', 'Node.js')."""
+        """Stable adapter name used in results and config."""
         pass
 
     @abstractmethod
-    def detect(self, project_path: Path) -> bool:
-        """
-        Determine if the project at 'project_path' uses this language.
-        Should look for specific markers (e.g., .py files, package.json).
-        """
+    def detect(self, project_path: Path, config: Config) -> bool:
+        """Return True when this adapter can handle the project."""
         pass
 
     @abstractmethod
-    def scan(self, project_path: Path, ignore_patterns: List[str]) -> List[str]:
-        """
-        Scan the project for dependencies.
-
-        Args:
-            project_path: Root directory to scan.
-            ignore_patterns: List of directory names to skip (e.g., node_modules).
-
-        Returns:
-            List[str]: A list of raw dependency names found in source code.
-        """
+    def scan(self, project_path: Path, config: Config) -> ScanResult:
+        """Scan without mutating the project or environment."""
         pass
 
     @abstractmethod
-    def check(self, dependencies: List[str]) -> Tuple[List[str], List[str]]:
-        """
-        Compare found dependencies against the current environment.
-
-        Returns:
-            Tuple: (installed_dependencies, missing_dependencies)
-        """
+    def check(self, dependencies: Iterable[DependencyCandidate], config: Config) -> CheckResult:
+        """Compare candidates with the current environment."""
         pass
 
     @abstractmethod
-    def install(self, missing_deps: List[str], project_path: Path = None) -> bool:
-        """
-        Install the missing dependencies into the environment.
+    def build_install_plan(
+        self,
+        missing: Iterable[DependencyCandidate],
+        config: Config,
+        dry_run: bool = False,
+    ) -> InstallPlan:
+        """Build an install plan without mutating anything."""
+        pass
 
-        Returns:
-            bool: True if installation was successful.
-        """
+    @abstractmethod
+    def install(self, plan: InstallPlan, config: Config) -> InstallResult:
+        """Execute a previously built plan."""
         pass

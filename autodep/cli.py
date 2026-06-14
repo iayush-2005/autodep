@@ -1,173 +1,113 @@
-"""
-Command-line interface for autodep.
-Implements the Adapter Pattern to support multiple languages.
-"""
+from __future__ import annotations
 
-import sys
 import argparse
+import sys
 from pathlib import Path
 from typing import List, Optional
 
-# Third-party UI
-try:
-    from rich.console import Console
-    from rich.panel import Panel
-    RICH_AVAILABLE = True
-except ImportError:
-    RICH_AVAILABLE = False
-    print("Warning: 'rich' library not found. UI will be basic.")
-
-# Internal Imports
 from autodep.core.config import Config
-from autodep.core.base_adapter import BaseAdapter
-from autodep.adapters.python_adapter import PythonAdapter
-from autodep.logger import get_logger
-from autodep.installer import in_virtualenv
+from autodep.core.orchestrator import Orchestrator
+from autodep.ui.console import ConsoleRenderer
+from autodep.ui.json import render_json
 
-logger = get_logger("cli")
-console = Console() if RICH_AVAILABLE else None
 
-def get_adapters() -> List[BaseAdapter]:
-    """
-    Registry of available language adapters.
-    Add new languages (Node, Rust, Go) here in the future.
-    """
-    return [
-        PythonAdapter(),
-    ]
-
-def prompt_for_project_path() -> Path:
-    """Interactively prompt user for path."""
-    if RICH_AVAILABLE:
-        console.print(Panel("📁 Enter your project path", expand=False))
-        user_input = input("> ").strip()
-    else:
-        print("\n📁 Enter your project path:")
-        user_input = input("> ").strip()
-
-    return Path(user_input).resolve() if user_input else Path.cwd()
-
-def main():
-    """Main CLI Entry Point."""
-
-    # 1. Argument Parsing
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Autodep: Multi-language dependency manager")
     parser.add_argument("path", nargs="?", default=".", help="Project directory to scan")
-    parser.add_argument("-f", "--force", action="store_true", help="Bypass safety checks (e.g. venv)")
-    args = parser.parse_args()
+    parser.add_argument("-f", "--force", action="store_true", help="Bypass venv-only install policy")
+    parser.add_argument("--dry-run", action="store_true", help="Show the install plan without installing")
+    parser.add_argument("--check-only", action="store_true", help="Scan and check dependencies without installing")
+    parser.add_argument("--yes", action="store_true", help="Install without interactive confirmation")
+    parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
+    parser.add_argument("--no-color", action="store_true", help="Disable colored Rich output")
+    return parser
 
-    # Handle interactive mode vs argument mode
-    if len(sys.argv) == 1 and sys.stdin.isatty():
-        project_path = prompt_for_project_path()
-    else:
-        project_path = Path(args.path).resolve()
 
+def _has_missing_dependencies(analysis) -> bool:
+    return any(
+        adapter_result.check and adapter_result.check.missing
+        for adapter_result in analysis.adapter_results
+    )
+
+
+def _has_install_failures(analysis) -> bool:
+    return any(
+        adapter_result.install_result and not adapter_result.install_result.success
+        for adapter_result in analysis.adapter_results
+    )
+
+
+def _has_detection_error(analysis) -> bool:
+    return not analysis.adapters
+
+
+def _confirm_install() -> bool:
+    try:
+        response = input("Install the planned dependencies? (y/N) ").strip().lower()
+    except EOFError:
+        return False
+    return response == "y"
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    renderer = ConsoleRenderer(no_color=args.no_color)
+
+    project_path = Path(args.path).expanduser().resolve()
     if not project_path.is_dir():
-        msg = f"❌ Path does not exist: {project_path}"
-        if RICH_AVAILABLE:
-            console.print(f"[bold red]{msg}[/bold red]")
+        message = f"Path does not exist or is not a directory: {project_path}"
+        if args.json:
+            print(render_json({"error": message}))
         else:
-            print(msg)
-        sys.exit(1)
+            renderer.print(f"[bold red]{message}[/bold red]")
+        return 1
 
-    # 2. Configuration & Detection
-    config = Config()
-    adapters = get_adapters()
-    active_adapter: Optional[BaseAdapter] = None
-
-    logger.info(f"Scanning {project_path} for supported languages...")
-
-    for adapter in adapters:
-        if adapter.detect(project_path):
-            active_adapter = adapter
-            break
-
-    if not active_adapter:
-        msg = "❌ No supported language detected in this directory."
-        if RICH_AVAILABLE:
-            console.print(f"[bold red]{msg}[/bold red]")
-            console.print("Supported: Python")
+    try:
+        config = Config.load(project_path, overrides={"force": args.force})
+        orchestrator = Orchestrator()
+        analysis = orchestrator.analyze(
+            project_path,
+            config=config,
+            dry_run=args.dry_run,
+            check_only=args.check_only,
+        )
+    except Exception as exc:
+        if args.json:
+            print(render_json({"error": str(exc)}))
         else:
-            print(msg)
-        sys.exit(1)
+            renderer.print(f"[bold red]{exc}[/bold red]")
+        return 1
 
-    if RICH_AVAILABLE:
-        console.print(f"[bold green]✅ Detected Project Type: {active_adapter.name}[/bold green]")
-    logger.info(f"Active adapter: {active_adapter.name}")
+    if _has_detection_error(analysis):
+        if args.json:
+            print(render_json(analysis))
+        else:
+            renderer.render_analysis(analysis)
+        return 1
 
-    # 3. Scanning Phase
-    if RICH_AVAILABLE:
-        with console.status(f"[cyan]Scanning for {active_adapter.name} dependencies...[/cyan]"):
-            deps = active_adapter.scan(project_path, config.get_ignore_patterns())
+    should_install = _has_missing_dependencies(analysis) and not args.dry_run and not args.check_only
+
+    if should_install:
+        if args.json and not args.yes:
+            should_install = False
+        elif not args.yes:
+            renderer.render_analysis(analysis)
+            should_install = _confirm_install()
+
+    if should_install:
+        analysis = orchestrator.execute_install_plans(analysis, config)
+
+    if args.json:
+        print(render_json(analysis))
     else:
-        print(f"Scanning for {active_adapter.name} dependencies...")
-        deps = active_adapter.scan(project_path, config.get_ignore_patterns())
+        if not should_install or args.yes:
+            renderer.render_analysis(analysis)
+        if _has_missing_dependencies(analysis) and not should_install:
+            renderer.print("No installation performed.")
 
-    if not deps:
-        if RICH_AVAILABLE:
-            console.print("[yellow]No dependencies found in source code.[/yellow]")
-        else:
-            print("No dependencies found.")
-        sys.exit(0)
+    return 1 if _has_install_failures(analysis) else 0
 
-    # 4. Checking Phase
-    installed, missing = active_adapter.check(deps)
-
-    if installed:
-        logger.info(f"Found {len(installed)} installed dependencies.")
-        if RICH_AVAILABLE:
-            console.print(f"[dim]✔ {len(installed)} dependencies already installed[/dim]")
-
-    if not missing:
-        if RICH_AVAILABLE:
-            console.print("[bold green]🎉 All dependencies are satisfied![/bold green]")
-        else:
-            print("🎉 All dependencies are satisfied!")
-        sys.exit(0)
-
-    # 5. Reporting Phase
-    if RICH_AVAILABLE:
-        console.print(Panel(f"[bold red]Found {len(missing)} missing dependencies[/bold red]", expand=False))
-        for dep in missing:
-            console.print(f"  ❌ {dep}")
-    else:
-        print(f"🚨 Found {len(missing)} missing dependencies:")
-        for dep in missing:
-            print(f"  ❌ {dep}")
-
-    # 6. Safety Check (Python Specific Logic)
-    if active_adapter.name == "Python" and not args.force:
-        if not in_virtualenv():
-            warning = "⚠️  Warning: You are not in a virtual environment."
-            if RICH_AVAILABLE:
-                console.print(f"\n[bold yellow]{warning}[/bold yellow]")
-            else:
-                print(f"\n{warning}")
-
-            if input("Continue anyway? (y/N) ").lower() != 'y':
-                sys.exit(1)
-
-    # 7. Installation Phase
-    confirm_msg = f"\nInstall {len(missing)} packages? (Y/n) "
-    if input(confirm_msg).lower() in ('', 'y'):
-        success = active_adapter.install(missing, project_path)
-
-        if success:
-            if RICH_AVAILABLE:
-                console.print("[bold green]🚀 Installation Complete![/bold green]")
-            else:
-                print("🚀 Installation Complete!")
-
-            # Post-install hooks
-            if active_adapter.name == "Python":
-                from autodep.installer import export_requirements
-                export_requirements(project_path)
-        else:
-            if RICH_AVAILABLE:
-                console.print("[bold red]❌ Installation failed.[/bold red]")
-            else:
-                print("❌ Installation failed.")
-            sys.exit(1)
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

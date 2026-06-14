@@ -5,25 +5,50 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "autodep"
 version = "0.1.0"
-description = "Multi-language dependency manager (Python, with Node/Rust support planned)."
+description = "Safety-first dependency discovery and install planning for Python projects."
 readme = "README.md"
 authors = [
     { name = "Ayush Thakur" }
 ]
-license = { text = "MIT" }
-requires-python = ">=3.7"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
 dependencies = [
-    "rich",
-    "packaging",
-    "tomli"
+    "rich>=10.0.0"
 ]
+keywords = ["dependencies", "cli", "python", "security", "developer-tools"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Libraries :: Python Modules"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "black",
+    "flake8",
+    "types-setuptools"
+]
+
+[project.urls]
+Homepage = "https://github.com/iayush-2005/autodep"
+Repository = "https://github.com/iayush-2005/autodep"
+Issues = "https://github.com/iayush-2005/autodep/issues"
 
 [project.scripts]
 autodep = "autodep.cli:main"
 autodep-gui = "launch:main"
 
 [tool.setuptools]
-packages = ["autodep", "autodep.core", "autodep.adapters"]
+packages = ["autodep", "autodep.core", "autodep.adapters", "autodep.ui"]
+py-modules = ["launch"]
 include-package-data = true
 
 [tool.pytest.ini_options]

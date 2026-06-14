@@ -53,6 +53,7 @@ coverage.xml
 
 # MyPy & Pyright
 .mypy_cache/
+.ruff_cache/
 .pyright/
 
 # Editors
@@ -68,9 +69,6 @@ desktop.ini
 
 # Logs
 *.log
-
-# Requirements (auto-generated)
-requirements.txt
 
 # Temporary project folders
 test_projects/

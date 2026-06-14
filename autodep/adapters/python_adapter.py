@@ -1,77 +1,111 @@
-"""
-Python Language Adapter.
-"""
-from pathlib import Path
-from typing import List, Tuple
+from __future__ import annotations
 
+import os
+from pathlib import Path
+from typing import Iterable, Optional
+
+from autodep import checker, import_utils, installer, scanner
 from autodep.core.base_adapter import BaseAdapter
-from autodep import scanner, checker, installer, import_utils
+from autodep.core.config import Config
+from autodep.core.ignore import matches_ignore
+from autodep.core.models import CheckResult, DependencyCandidate, InstallPlan, InstallResult, ScanResult
+from autodep.core.policy import resolve_root
 from autodep.logger import get_logger
 
 logger = get_logger("adapter.python")
 
-class PythonAdapter(BaseAdapter):
-    """
-    Adapter for Python projects.
-    Detects .py files, scans imports using AST, and installs via pip.
-    """
 
+class PythonAdapter(BaseAdapter):
     @property
     def name(self) -> str:
+        return "python"
+
+    @property
+    def display_name(self) -> str:
         return "Python"
 
-    def detect(self, project_path: Path) -> bool:
-        """
-        Returns True if the directory contains .py files or python config files.
-        """
-        # 1. Check for source files
-        if list(project_path.glob("*.py")):
+    def _config(self, project_path: Path, config: Optional[Config]) -> Config:
+        root = resolve_root(project_path)
+        active_config = config or Config(project_root=root)
+        active_config.project_root = root
+        return active_config
+
+    def detect(self, project_path: Path, config: Optional[Config] = None) -> bool:
+        root = resolve_root(project_path)
+        active_config = self._config(root, config)
+        if self.name not in {adapter.lower() for adapter in active_config.enabled_adapters}:
+            return False
+
+        if (root / "pyproject.toml").is_file() or (root / "requirements.txt").is_file():
             return True
-        # 2. Check for configuration files
-        if (project_path / "pyproject.toml").exists():
-            return True
-        if (project_path / "requirements.txt").exists():
-            return True
+
+        for current_root, dirs, files in os.walk(str(root), followlinks=False):
+            current_path = Path(current_root)
+            dirs[:] = [
+                dirname
+                for dirname in dirs
+                if not matches_ignore(current_path / dirname, root, active_config.ignore_patterns)
+                and not (current_path / dirname).is_symlink()
+            ]
+            if any(filename.endswith(".py") for filename in files):
+                return True
         return False
 
-    def scan(self, project_path: Path, ignore_patterns: List[str]) -> List[str]:
-        """
-        Scans .py files for imports, then normalizes them (e.g. sklearn -> scikit-learn).
-        """
-        logger.debug(f"Scanning {project_path} with ignores: {ignore_patterns}")
+    def scan(self, project_path: Path, config: Optional[Config] = None, ignore_patterns=None) -> ScanResult:
+        root = resolve_root(project_path)
+        active_config = self._config(root, config)
+        if ignore_patterns is not None:
+            active_config.ignore_patterns = list(ignore_patterns)
 
-        # 1. Extract raw imports using the scanner module
-        raw_imports = scanner.extract_imports_from_directory(project_path, ignore_patterns)
+        raw_result = scanner.scan_python_project(root, active_config)
+        dependencies = import_utils.dependencies_from_imports(raw_result.dependencies, root, active_config)
+        return ScanResult(
+            dependencies=dependencies,
+            scanned_files=raw_result.scanned_files,
+            skipped_files=raw_result.skipped_files,
+            issues=raw_result.issues,
+            root=raw_result.root,
+        )
 
-        # 2. Filter standard library and normalize names
-        normalized = import_utils.filter_and_normalize_imports(raw_imports)
-        return list(normalized)
+    def check(self, dependencies: Iterable[DependencyCandidate], config: Optional[Config] = None) -> CheckResult:
+        return checker.check_dependency_candidates(dependencies)
 
-    def check(self, dependencies: List[str]) -> Tuple[List[str], List[str]]:
-        """
-        Checks which of the normalized dependencies are installed in the active environment.
-        """
-        installed = []
-        missing = []
+    def build_install_plan(
+        self,
+        missing: Iterable[DependencyCandidate],
+        config: Config,
+        dry_run: bool = False,
+    ) -> InstallPlan:
+        root = config.project_root or Path.cwd()
+        return installer.build_pip_install_plan(
+            [dependency.name for dependency in missing],
+            project_path=root,
+            config=config,
+            dry_run=dry_run,
+        )
 
-        # Use the checker module to find missing deps
-        missing_list = checker.get_missing_modules(set(dependencies))
-        missing_set = set(missing_list)
+    def install(self, plan: InstallPlan, config: Optional[Config] = None) -> InstallResult:
+        if isinstance(plan, InstallPlan):
+            result = installer.install_plan(plan)
+            if (
+                result.success
+                and config is not None
+                and config.export_requirements
+                and config.project_root is not None
+                and plan.dependencies
+                and not plan.dry_run
+            ):
+                if not installer.export_requirements(config.project_root, interpreter=plan.interpreter, config=config):
+                    result.message = f"{result.message}; requirements export failed"
+            return result
 
-        for dep in dependencies:
-            if dep in missing_set:
-                missing.append(dep)
-            else:
-                installed.append(dep)
-
-        return installed, missing
-
-    def install(self, missing_deps: List[str], project_path: Path = None) -> bool:
-        """
-        Installs missing dependencies via pip and updates requirements.txt.
-        """
-        if not missing_deps:
-            return True
-
-        logger.info(f"Delegate installation of {len(missing_deps)} packages to installer.")
-        return installer.install_missing_modules(missing_deps, project_path)
+        # Legacy callers may still pass dependency names directly.
+        if isinstance(config, Config):
+            project_path = config.project_root
+        elif isinstance(config, Path):
+            project_path = config
+        else:
+            project_path = None
+        success = installer.install_missing_modules(plan, project_path=project_path)
+        legacy_plan = installer.build_pip_install_plan(plan, project_path=project_path, force=True)
+        return InstallResult(success=success, plan=legacy_plan)

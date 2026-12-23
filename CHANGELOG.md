@@ -23,7 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and versions 
 - `--write` for `pyproject.toml`, requirements files and script headers (PEP 723).
 - uv support, `--create-venv`, `--installer`, `--allow-sdist`, `--offline` and `cooldown_days`.
 - Jupyter notebooks, single scripts, and imports in files that use newer Python syntax.
-- Settings in `[tool.autodep]`, with `mapping`, `ignore` and `private`.
+- Settings in `[tool.autodep]`, with `mapping`, `ignore`, `private` and `accepted_risks`.
 - Optional AI helper that suggests and explains, off by default.
   `/ai local` lists the models Ollama has, and cloud models are not mistaken for local ones.
 

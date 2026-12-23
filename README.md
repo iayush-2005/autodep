@@ -171,6 +171,7 @@ Put them in `pyproject.toml`. All of them are optional.
 [tool.autodep]
 ignore = ["gunicorn"]            # packages to leave out of the report
 private = ["mycompany-*"]        # never look these up on PyPI
+accepted_risks = ["CVE-2025-1"]  # known problems that cannot affect you; only changes the report
 ignore_patterns = ["generated"]  # files and folders to skip
 min_package_age_days = 60        # default 30, can only be raised
 cooldown_days = 7                # only install versions at least this old, default 0

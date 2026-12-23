@@ -140,3 +140,9 @@ def test_notebooks_that_import_each_other() -> None:
     assert resolver.resolve(use("sudokuSolver", "main.ipynb#cell1")) is None
     # A notebook does not hide a real package with the same name.
     assert resolver.resolve(use("numpy", "main.ipynb#cell1")) == ("numpy", KNOWN)
+
+
+def test_modules_of_hosted_notebooks_are_not_packages() -> None:
+    for item in (use("google.colab", full="google.colab.drive"), use("kaggle_secrets")):
+        assert Resolver().resolve(item) is None
+        assert not Resolver().is_unresolved(item)

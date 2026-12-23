@@ -16,7 +16,7 @@ from autodep.core.models import (
     ScanResult,
 )
 from autodep.environment import Environment
-from autodep.guard import PRIVATE, UNCHECKED, VULNERABLE, Verdict
+from autodep.guard import SUSPICIOUS, VULNERABLE, Verdict
 from autodep.import_utils import REMOVED_STDLIB, modules_of, top_level_module
 from autodep.names import canonical
 from autodep.packages import package_for_import
@@ -94,13 +94,9 @@ def find_problems(
     for script in scan.scripts:
         findings += _compare(script.dependencies, script.declared, environment, {}, script.file)
         findings += _unresolved(script.unresolved)
-    stopped = _guard_findings(scan, verdicts)
+    stopped = _guard_findings(scan, verdicts, set(config.accepted_risks))
     # "Add this package" would be bad advice for a name that looks fake.
-    fake = {
-        item.package
-        for item in stopped
-        if item.code == "AD004" and "could not be checked" not in item.message
-    }
+    fake = {item.package for item in stopped if item.code == "AD004"}
     findings = [item for item in findings if item.code != "AD001" or item.package not in fake]
     findings += stopped
     ignored = set(config.ignore)
@@ -230,7 +226,9 @@ def _unresolved(uses: Iterable[ImportUse]) -> list[Finding]:
     return findings
 
 
-def _guard_findings(scan: ScanResult, verdicts: dict[str, Verdict]) -> list[Finding]:
+def _guard_findings(
+    scan: ScanResult, verdicts: dict[str, Verdict], accepted: set[str]
+) -> list[Finding]:
     places: dict[str, tuple[str, int]] = {}
     for candidate in [*scan.dependencies, *(d for s in scan.scripts for d in s.dependencies)]:
         if candidate.uses:
@@ -245,16 +243,17 @@ def _guard_findings(scan: ScanResult, verdicts: dict[str, Verdict]) -> list[Find
     findings = []
     for key, verdict in verdicts.items():
         file, line = places.get(key, ("", 0))
-        if verdict.warning:
-            text = f"{verdict.name}: {verdict.warning}"
-            findings.append(Finding("AD005", text, verdict.name, "warning", file, line))
-        if not verdict.blocked or verdict.kind == PRIVATE:
+        known = {item.id.upper() for item in verdict.vulnerabilities}
+        if known and known <= accepted:
             continue
-        code = "AD005" if verdict.kind == VULNERABLE else "AD004"
-        # Not being able to reach PyPI is not the project's fault, and imports in test data
-        # are often made up on purpose.
-        harmless = verdict.kind == UNCHECKED or key in only_dev
-        severity = "warning" if harmless else "error"
-        message = f"{verdict.name}: {verdict.reason}"
-        findings.append(Finding(code, message, verdict.name, severity, file, line))
+        if verdict.warning or verdict.kind == VULNERABLE:
+            severity = "error" if verdict.kind == VULNERABLE else "warning"
+            text = f"{verdict.name}: {verdict.reason or verdict.warning}"
+            hint = "read about it first; if it cannot affect you, add it to accepted_risks"
+            findings.append(Finding("AD005", text, verdict.name, severity, file, line, hint))
+        elif verdict.kind == SUSPICIOUS:
+            # Imports in test data are often made up on purpose.
+            severity = "warning" if key in only_dev else "error"
+            text = f"{verdict.name}: {verdict.reason}"
+            findings.append(Finding("AD004", text, verdict.name, severity, file, line))
     return findings

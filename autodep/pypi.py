@@ -32,6 +32,7 @@ FILES_HOST = "https://files.pythonhosted.org/"
 CACHE_FORMAT = "v1"  # change this when the stored fields change
 CACHE_SECONDS = 24 * 60 * 60
 TIMEOUT_SECONDS = 15
+ATTEMPTS = 2
 MAX_BYTES = 64 * 1024 * 1024
 WHEEL_TAIL = 64 * 1024
 WHEEL_FORMAT = 2  # raise this when autodep.wheel starts to give different answers
@@ -108,14 +109,20 @@ def _urllib_fetch(url: str, headers: dict[str, str]) -> tuple[int, bytes]:
     request = urllib.request.Request(  # noqa: S310 - checked just above
         url, headers={"User-Agent": f"autodep/{__version__}", **headers}
     )
-    try:
-        with open_without_redirects(request, timeout=TIMEOUT_SECONDS) as response:
-            body: bytes = response.read(MAX_BYTES + 1)
-            status: int = response.status
-    except urllib.error.HTTPError as exc:
-        return exc.code, b""
-    except (OSError, ValueError) as exc:
-        raise NetworkError(str(getattr(exc, "reason", exc))) from exc
+    for attempt in range(ATTEMPTS):
+        try:
+            with open_without_redirects(request, timeout=TIMEOUT_SECONDS) as response:
+                body: bytes = response.read(MAX_BYTES + 1)
+                status: int = response.status
+            break
+        except urllib.error.HTTPError as exc:
+            return exc.code, b""
+        except (OSError, ValueError) as exc:
+            reason = getattr(exc, "reason", exc)
+            # One slow answer is common on a busy connection. Other problems do not go away.
+            slow = isinstance(reason, (TimeoutError, ConnectionError))
+            if not slow or attempt == ATTEMPTS - 1:
+                raise NetworkError(str(reason)) from exc
     if len(body) > MAX_BYTES:
         raise NetworkError("the answer from PyPI was too large")
     return status, body

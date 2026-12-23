@@ -11,7 +11,9 @@ fail() {
 command -v gh >/dev/null 2>&1 || fail "the GitHub CLI is missing. Install it: sudo apt install gh"
 gh auth status >/dev/null 2>&1 || fail "you are not signed in to GitHub. Run: gh auth login"
 [ -x .venv/bin/python ] || fail "there is no .venv yet. Run: make install"
-[ -z "$(git status --porcelain)" ] || fail "some changes are not committed. Commit them first"
+changes=$(git status --short)
+[ -z "$changes" ] || fail "these files are not committed. Commit, delete or stash them first:
+$changes"
 
 branch=$(git branch --show-current)
 [ -n "$branch" ] || fail "you are not on a branch"

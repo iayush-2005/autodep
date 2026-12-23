@@ -20,7 +20,8 @@ Only the newest version receives fixes.
    the import are stopped.
 4. **It installs wheels only**, because building a package runs its code.
 5. **The project cannot lower its own safety.** `require_venv`, `allow`, `force` and lower age
-   limits in project files are ignored, and you are told.
+   limits in project files are ignored, and you are told. `ignore` and `accepted_risks` only change
+   the report, so installing still needs `--allow`.
 6. **It stays inside the project.** Links that lead out are neither read nor written.
 7. **It sends package names, nothing else.** See "What leaves the computer" in
    [docs/DESIGN.md](docs/DESIGN.md).

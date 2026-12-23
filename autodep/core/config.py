@@ -37,6 +37,8 @@ class Config:
     mapping: dict[str, str] = field(default_factory=dict)
     ignore: list[str] = field(default_factory=list)
     private: list[str] = field(default_factory=list)
+    # Only affects reports. Installing such a version still needs --allow.
+    accepted_risks: list[str] = field(default_factory=list)
     min_package_age_days: int = 30
     cooldown_days: int = 0
     # Command line only:
@@ -96,6 +98,8 @@ class Config:
                 self.ignore += [canonical(item) for item in _strings(value, where)]
             elif key == "private":
                 self.private += [item.lower() for item in _strings(value, where)]
+            elif key == "accepted_risks":
+                self.accepted_risks += [item.upper() for item in _strings(value, where)]
             elif key == "min_package_age_days" or key == "cooldown_days":
                 self._only_stricter(key, _whole_number(value, where), source)
             elif key == "require_venv":

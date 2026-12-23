@@ -160,8 +160,10 @@ class PythonAdapter(BaseAdapter):
             environment=environment.label or None,
             findings=findings.find_problems(scan, environment, config, verdicts),
         )
-        if any(verdict.kind == UNCHECKED for verdict in verdicts.values()):
-            message = "PyPI could not be reached, so some packages were not checked"
+        unchecked = [verdict.name for verdict in verdicts.values() if verdict.kind == UNCHECKED]
+        if unchecked:
+            shown = ", ".join(unchecked[:5]) + (", ..." if len(unchecked) > 5 else "")
+            message = f"not checked, because PyPI did not answer: {shown}. Run autodep again"
             scan.issues.append(ScanIssue("", "network", message))
         if check.missing:
             result.install_plan = self._install_plan(root, check.missing, verdicts, config, dry_run)

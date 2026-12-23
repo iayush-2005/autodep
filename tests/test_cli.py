@@ -280,8 +280,35 @@ def test_pypi_being_down_is_a_warning(run: Any, make_project: MakeProject, pypi:
     root = make_project({"requirements.txt": "unknown-thing\n", "app.py": "import unknown_thing"})
     code, out, _ = run(root, "--check")
     assert code == cli.OK
-    assert "PyPI could not be reached" in out
+    assert "PyPI did not answer: unknown-thing" in out
+    assert "AD004" not in out
     assert run(root, "--check", "--offline")[0] == cli.OK
+
+
+def test_many_unused_packages_are_one_entry(run: Any, make_project: MakeProject) -> None:
+    names = ["colorama", "requests", "rich", "flask"]
+    root = make_project({"requirements.txt": "\n".join(names), "app.py": ""})
+    _, out, _ = run(root, "--check")
+    assert out.count("AD002") == 1
+    assert "4 packages are declared but never imported: colorama, flask, requests, rich" in out
+    assert "0 errors, 4 warnings" in out
+    assert len(codes(run(root, "--check", "--json")[1])) == 4  # programs still get each one
+
+
+def test_accepted_risks_only_change_the_report(
+    run: Any, make_project: MakeProject, pypi: FakePyPI, never_install: None
+) -> None:
+    problems = [{"id": "CVE-1", "fixed_in": ["2.0"]}, {"id": "CVE-2", "fixed_in": ["2.0"]}]
+    pypi.add("mylib", "mylib/__init__.py", version="2.0", vulnerable={"1.0": problems})
+    files = {"requirements.txt": "mylib==1.0\n", "app.py": "import mylib"}
+    root = make_project(files)
+    fake_venv(root, {"pip": "pip"})
+    assert codes(run(root, "--check", "--json")[1]) == [("AD005", "mylib")]
+    (root / ".autodeprc").write_text('{"accepted_risks": ["cve-1"]}', encoding="utf-8")
+    assert run(root, "--check")[0] == cli.PROBLEMS  # the second one still counts
+    (root / ".autodeprc").write_text('{"accepted_risks": ["cve-1", "CVE-2"]}', encoding="utf-8")
+    assert run(root, "--check", "--strict")[0] == cli.OK
+    assert run(root, "--yes")[0] == cli.PROBLEMS  # installing it still needs --allow
 
 
 def test_usage_errors(run: Any, make_project: MakeProject, tmp_path: Path) -> None:

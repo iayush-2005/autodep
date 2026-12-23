@@ -60,6 +60,11 @@ STDLIB_MODULES = (
     frozenset(sys.stdlib_module_names) | frozenset(sys.builtin_module_names)
 ) - REMOVED_STDLIB.keys()
 
+# Modules that only exist inside a hosted notebook. They are not on PyPI.
+HOSTED_MODULES = frozenset(
+    {"google.colab", "kaggle_datasets", "kaggle_gcp", "kaggle_secrets", "kaggle_web_client"}
+)
+
 # How sure we are that the import really belongs to the package.
 DECLARED, INSTALLED, KNOWN, GUESS = "declared", "installed", "known", "guess"
 _CONFIDENCE = {DECLARED: "high", INSTALLED: "high", KNOWN: "high", GUESS: "low"}
@@ -68,6 +73,10 @@ _SCOPE_ORDER = (RUNTIME, DEV, TYPING, OPTIONAL)
 
 def top_level_module(module: str) -> str:
     return (module or "").split(".", 1)[0]
+
+
+def is_hosted_module(module: str) -> bool:
+    return any(name in HOSTED_MODULES for name in prefixes(module))
 
 
 def is_stdlib_module(module: str) -> bool:
@@ -181,7 +190,7 @@ class Resolver:
         top = top_level_module(use.module)
         if not top or top.startswith("_") or not is_valid_name(top):
             return None
-        if is_stdlib_module(top) or self.local.is_local(use):
+        if is_stdlib_module(top) or is_hosted_module(use.full_name) or self.local.is_local(use):
             return None
 
         names = prefixes(use.full_name)
@@ -212,6 +221,8 @@ class Resolver:
         """An import that needs *something*, but we refuse to guess what."""
         top = top_level_module(use.module)
         if top.startswith("_") or is_stdlib_module(top) or self.local.is_local(use):
+            return False
+        if is_hosted_module(use.full_name):
             return False
         return top in REMOVED_STDLIB or (packages.is_namespace(top) and top not in self.local.names)
 

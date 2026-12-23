@@ -16,6 +16,7 @@ from autodep.core.models import AdapterResult, Finding, ProjectAnalysisResult, W
 
 _COLOURS = {"error": "red", "warning": "yellow"}
 _MAX_NOTES = 10
+_MAX_UNUSED = 3  # more than this in one file become a single entry
 
 
 # Control characters could move the cursor or change the window title, and the direction marks
@@ -99,21 +100,32 @@ class ConsoleRenderer:
             self.out.print("[green]✓[/] every import matches the declared dependencies")
             return
         self.out.print()
+        unused: dict[str, list[Finding]] = {}
         for item in findings:
-            colour = _COLOURS[item.severity]
-            self.out.print(f"[{colour}]{item.code} {item.severity:<7}[/] {escape(item.message)}")
-            place = f"{item.file}:{item.line}" if item.file and item.line else item.file
-            hint = (
-                item.hint.replace("run autodep --write", "use /write")
-                if self.in_session
-                else item.hint
-            )
-            details = "  ".join(filter(None, [place, hint and f"tip: {hint}"]))
-            if details:
-                self.out.print(f"              [dim]{escape(details)}[/]")
+            if item.code == "AD002":
+                unused.setdefault(item.file, []).append(item)
+        for item in findings:
+            same = unused.get(item.file, []) if item.code == "AD002" else []
+            if len(same) <= _MAX_UNUSED:
+                self._finding(item, item.message, item.line, item.hint)
+            elif item is same[0]:
+                names = ", ".join(one.package for one in same)
+                text = f"{len(same)} packages are declared but never imported: {names}"
+                hint = 'needed later? Then keep them. Otherwise remove them or use "ignore"'
+                self._finding(item, text, 0, hint)
         errors = sum(item.severity == "error" for item in findings)
         self.out.print()
         self.out.print(f"{count(errors, 'error')}, {count(len(findings) - errors, 'warning')}")
+
+    def _finding(self, item: Finding, message: str, line: int, hint: str) -> None:
+        colour = _COLOURS[item.severity]
+        self.out.print(f"[{colour}]{item.code} {item.severity:<7}[/] {escape(message)}")
+        place = f"{item.file}:{line}" if item.file and line else item.file
+        if self.in_session:
+            hint = hint.replace("run autodep --write", "use /write")
+        details = "  ".join(filter(None, [place, hint and f"tip: {hint}"]))
+        if details:
+            self.out.print(f"              [dim]{escape(details)}[/]")
 
     def render_plan(self, result: AdapterResult) -> None:
         plan = result.install_plan

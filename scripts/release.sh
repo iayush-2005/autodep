@@ -11,7 +11,9 @@ command -v gh >/dev/null 2>&1 || fail "the GitHub CLI is missing. Install it: su
 gh auth status >/dev/null 2>&1 || fail "you are not signed in to GitHub. Run: gh auth login"
 [ -x .venv/bin/python ] || fail "there is no .venv yet. Run: make install"
 [ "$(git branch --show-current)" = main ] || fail "switch to main first: git switch main"
-[ -z "$(git status --porcelain)" ] || fail "some changes are not committed"
+changes=$(git status --short)
+[ -z "$changes" ] || fail "these files are not committed. Commit, delete or stash them first:
+$changes"
 git fetch --quiet --tags origin main
 commit=$(git rev-parse HEAD)
 [ "$commit" = "$(git rev-parse origin/main)" ] || fail "main differs from GitHub. Run: git pull"

@@ -192,3 +192,21 @@ def test_cache_folder_follows_the_system(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr("sys.platform", "win32")
     monkeypatch.setenv("LOCALAPPDATA", "/local")
     assert cache_dir() == Path("/local/autodep")
+
+
+@pytest.mark.parametrize(
+    ("error", "calls"), [(TimeoutError("slow"), 2), (OSError("no such host"), 1)]
+)
+def test_only_slow_answers_are_asked_again(
+    monkeypatch: pytest.MonkeyPatch, error: OSError, calls: int
+) -> None:
+    seen: list[str] = []
+
+    def fail(request: Any, timeout: int) -> None:
+        seen.append(request.full_url)
+        raise error
+
+    monkeypatch.setattr("autodep.pypi.open_without_redirects", fail)
+    with pytest.raises(NetworkError):
+        _urllib_fetch("https://pypi.org/simple/x/", {})
+    assert len(seen) == calls

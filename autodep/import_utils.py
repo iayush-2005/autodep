@@ -92,6 +92,11 @@ class LocalModules:
         local = cls(project_name=as_module(project_name) if project_name else "")
         for text in paths:
             path = PurePosixPath(text)
+            if path.suffix == ".ipynb":
+                # import-ipynb can import notebooks, but a real package with the same name
+                # wins. So the name is only kept to stop autodep from guessing a package.
+                local.names.add(path.stem)
+                continue
             if path.suffix != ".py":
                 continue
             local.files.add(text)

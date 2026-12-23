@@ -148,6 +148,16 @@ def test_notebooks(make_project: MakeProject) -> None:
     }
 
 
+def test_indented_cells_work_like_in_jupyter(make_project: MakeProject) -> None:
+    source = (
+        "\n    def draw(self):\n        import networkx\n        return networkx\n    %time draw()"
+    )
+    cells = [{"cell_type": "code", "source": source}]
+    result = scan_python_project(make_project({"n.ipynb": json.dumps({"cells": cells})}))
+    assert [use.module for use in result.imports] == ["networkx"]
+    assert result.issues == []
+
+
 def test_old_notebook_format() -> None:
     text = json.dumps({"worksheets": [{"cells": [{"cell_type": "code", "input": ["import a"]}]}]})
     assert list(notebook_cells(text)) == [(1, "import a")]

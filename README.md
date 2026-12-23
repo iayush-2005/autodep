@@ -1,230 +1,200 @@
-# autodep
+<p align="center">
+  <img src="docs/assets/hero.svg" alt="autodep matches import yaml to PyYAML, google.adk to google-adk, and stops the misspelled reqeusts" width="860">
+</p>
 
-[![CI](https://github.com/iayush-2005/autodep/actions/workflows/ci.yml/badge.svg)](https://github.com/iayush-2005/autodep/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/iayush-2005/autodep/actions/workflows/ci.yml"><img src="https://github.com/iayush-2005/autodep/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/python-3.11%20to%203.15-3776ab" alt="Python 3.11 to 3.15">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT licence"></a>
+</p>
 
-Safety-first dependency discovery and install planning for Python projects.
+**autodep reads your Python code, works out which packages it really needs, and compares that
+with what you have declared and installed.** It then offers to fix the difference, after showing
+you the exact change.
 
-`autodep` scans a project, identifies likely third-party dependencies, filters
-standard-library and local modules, and builds an explicit install plan before
-making changes. It is designed as a clean portfolio-grade CLI project with a
-layered adapter architecture that can grow beyond Python.
+It never runs the code it looks at, and it does not trust a package just because the name exists.
+AI tools sometimes invent package names, and attackers register them. autodep checks each
+unfamiliar name before it gets near your computer.
 
-The project name is currently `autodep`. `DepPilot` is only a possible future
-rename and is not used by the package or CLI.
+## Quick start
 
-## Problem
-
-Small Python projects often accumulate missing dependencies that are discovered
-only when code fails at runtime. A naive auto-installer can make that worse by
-installing unsafe specs, following unexpected paths, or mutating the wrong
-environment.
-
-`autodep` approaches the problem conservatively: scan without executing project
-code, report what was found, reject unsafe package specs, and require a
-project-local virtual environment before installing by default.
-
-## Key Features
-
-- Python project detection using `.py` files, `pyproject.toml`, or
-  `requirements.txt`.
-- AST-based import scanning without importing or executing project modules.
-- Central ignore rules for VCS folders, caches, virtual environments, build
-  output, `site-packages`, and dependency directories.
-- Symlink escape prevention and oversized-file skipping.
-- Structured scan diagnostics for skipped files and parse errors.
-- Import-to-distribution mapping for common packages:
-  `PIL -> Pillow`, `sklearn -> scikit-learn`, `cv2 -> opencv-python`,
-  `yaml -> PyYAML`, and `bs4 -> beautifulsoup4`.
-- Standard-library and local project module filtering.
-- Safety-first pip install planning with rejected unsafe dependency specs.
-- CLI modes for `--dry-run`, `--check-only`, `--yes`, `--json`, and
-  `--no-color`.
-
-## Why It Matters
-
-This project demonstrates practical backend engineering concerns in a compact
-CLI codebase:
-
-- secure defaults over convenience-first mutation
-- explicit boundaries between CLI, orchestration, adapters, policy, and UI
-- test coverage for path traversal, symlink handling, dependency validation,
-  virtual environment policy, JSON output, and non-mutating modes
-- release hygiene with package metadata, CI, changelog, security policy, and
-  contribution docs
-
-## Architecture
-
-```text
-autodep/
-  cli.py                    # argument parsing, confirmation, output selection
-  core/
-    base_adapter.py         # adapter contract
-    config.py               # defaults and .autodeprc loading
-    discovery.py            # built-in adapter discovery
-    ignore.py               # central ignore rules
-    models.py               # structured results and install plans
-    orchestrator.py         # detection, scan, check, plan orchestration
-    policy.py               # root/venv/subprocess safety policy
-    validation.py           # dependency spec validation
-  adapters/
-    python_adapter.py       # Python detection, scan, check, install planning
-  ui/
-    console.py              # Rich/plain console rendering
-    json.py                 # JSON serialization
-  scanner.py                # secure Python scanner plus compatibility API
-  checker.py                # environment checks plus compatibility API
-  installer.py              # safe pip plans/execution plus compatibility API
-  import_utils.py           # Python import normalization
-```
-
-The CLI does not contain dependency scanning or install logic. The core
-orchestrator selects adapters, returns structured results, and applies safety
-policy. Only the Python adapter is implemented today, but the design supports
-multi-adapter projects.
-
-## Security-First Design
-
-`autodep` is intentionally conservative:
-
-- It parses source files with `ast` and never imports project modules while
-  scanning.
-- It resolves project roots and rejects symlink escapes outside the scan root.
-- It skips oversized files using a configurable max file size.
-- It reports parse errors and skipped files instead of silently hiding them.
-- It validates install specs before `pip` is invoked.
-- It rejects pip flags, editable installs, URLs, VCS specs, local paths,
-  version specifiers, extras, environment markers, and shell metacharacters by
-  default.
-- It runs subprocesses with argument lists only; `shell=True` is not used.
-- It requires a real project-local `.venv` containing `pyvenv.cfg` before
-  mutating installs unless `--force` is supplied.
-- `--dry-run` and `--check-only` never install packages.
-- Requirements export uses an atomic replace and keeps a backup when replacing
-  an existing `requirements.txt`.
-
-## CLI Usage
+You need Python 3.11 or newer. autodep is not on PyPI yet, so install it from GitHub:
 
 ```bash
+uv tool install git+https://github.com/iayush-2005/autodep
+# or: pipx install git+https://github.com/iayush-2005/autodep
+```
+
+Then go to a project and start it:
+
+```bash
+cd ~/code/my-project
 autodep
-autodep /path/to/project
-autodep /path/to/project --dry-run
-autodep /path/to/project --check-only
-autodep /path/to/project --check-only --json
-autodep /path/to/project --yes
-autodep /path/to/project --no-color
-autodep /path/to/project --force --yes
 ```
 
-Default mode scans and checks the project, shows the exact install plan when
-missing dependencies exist, then asks for confirmation before installing.
-`--yes` skips confirmation. In `--json` mode, output is machine-readable and
-does not prompt; use `--json --yes` for non-interactive installation.
+<p align="center">
+  <img src="docs/assets/session.svg" alt="A session that lists six problems in a project, explains one of them and shows a file change before asking" width="860">
+</p>
 
-## Demo Output
+## What it does
 
-Command:
+- **Finds what you use.** Imports in `.py` files and Jupyter notebooks, including optional
+  imports, type-checking imports and code written for a newer Python.
+- **Compares it with what you declared** in `pyproject.toml`, `requirements*.txt`, `setup.cfg`,
+  `setup.py`, `Pipfile`, Poetry tables or a script's own header
+  ([PEP 723](https://peps.python.org/pep-0723/)).
+- **Stops dangerous packages:** names that do not exist, are misspelled, are only days old, are
+  quarantined by PyPI, or contain something other than what you import.
+- **Fixes it when you say yes.** Installs with uv or pip into the project's `.venv`, and adds
+  packages to your dependency file without disturbing comments or layout.
+- **Works in CI**, with clear exit codes, GitHub annotations and SARIF.
 
-```bash
-autodep examples/sample_python_project --dry-run
+## Using it
+
+### The interactive session
+
+Plain `autodep` opens a session. Type `/` to see the commands.
+
+| Command | What it does |
+|---|---|
+| `/scan` | Look at the project again |
+| `/install` | Install missing packages, creating `.venv` if needed |
+| `/write` | Add missing packages to your dependency file |
+| `/why NAME` | Show where a package is used and declared |
+| `/allow NAME` | Trust a package that was stopped, for this session |
+| `/suggest` | Ask the [AI helper](#ai-helper-optional) about unknown imports |
+| `/ai`, `/offline`, `/help`, `/quit` | Settings, help and leaving |
+
+### One command at a time
+
+| Command | What it does |
+|---|---|
+| `autodep .` | Show the report and the plan, then ask |
+| `autodep . --dry-run` | Show the plan and stop |
+| `autodep . --write` | Also add missing packages to your files |
+| `autodep . --write --no-install` | Only edit the files |
+| `autodep . --create-venv` | Create `.venv` first if there is none |
+| `autodep script.py --write` | Put a script's packages in its header, ready for `uv run script.py` |
+| `autodep . --check` | For CI: change nothing, exit with 1 on errors |
+| `autodep . --json` | The full result for other programs |
+
+`autodep --help` lists every option. Exit codes: **0** fine, **1** problems found or an install
+failed, **2** wrong usage or settings.
+
+### In GitHub Actions
+
+```yaml
+- uses: actions/checkout@v7
+- run: pipx run --spec git+https://github.com/iayush-2005/autodep autodep . --format github
 ```
 
-Representative output:
+Errors appear next to the line that caused them. For the Security tab, use `--format sarif`.
+
+### With pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/iayush-2005/autodep
+    rev: main # better: a full commit hash
+    hooks:
+      - id: autodep
+```
+
+## Rules
+
+| Code | Meaning | Level |
+|---|---|---|
+| AD001 | The code imports a package that is not declared | error, or warning in tests |
+| AD002 | A package is declared but never imported | warning |
+| AD003 | The program needs a package that is only listed for development | error |
+| AD004 | A package name looks made up, misspelled or too new | error |
+| AD005 | This version has a known security problem | error if a fixed version exists |
+| AD006 | autodep cannot tell which package provides an import | warning |
+
+`--check` fails on errors. Add `--strict` to fail on warnings too.
+
+## How it decides
+
+<p align="center">
+  <img src="docs/assets/decision.svg" alt="Seven steps of evidence that turn an import into a package, followed by the safety guard" width="860">
+</p>
+
+The built-in list was made by reading the file list inside the newest wheel of the 5,000 most
+downloaded packages, with the ranking from
+[top-pypi-packages](https://hugovk.dev/top-pypi-packages/). For anything else, autodep reads the
+same list from PyPI by downloading only the end of the wheel. Nothing is unpacked.
+
+## Safety and privacy
+
+- Your code is parsed as text. It is never imported or run, and neither is `setup.py`.
+- Nothing is installed or written without a plan and your yes. `--yes` is the only exception.
+- Only ready-made wheels are installed, because building a package runs its code.
+  `--allow-sdist` changes that.
+- A project's own settings can make autodep stricter, never less safe.
+- Only package names go to PyPI. Code, paths and file names stay on your computer. Names that
+  match your `private` setting are not sent either.
+- There is no telemetry.
+
+The full list, with its limits, is in [SECURITY.md](SECURITY.md).
+
+## AI helper (optional)
+
+It is off by default. When it is on, you can ask questions in the session, and `/suggest` can
+propose packages for unknown imports. It cannot install or write anything, and every name it
+proposes has to pass the same safety guard.
+
+With [Ollama](https://ollama.com) running, nothing leaves your computer:
 
 ```text
-Project root: examples/sample_python_project
-Detected adapters: python
-Scanned files: 2
-Skipped files: 0
-Parse errors: 0
-Missing dependencies: requests, Pillow
-Install allowed: no
-install requires approved project virtual environment: examples/sample_python_project/.venv
+/ai local MODEL
 ```
 
-The exact dependency status depends on the active environment and whether the
-sample project has its own `.venv`.
-
-## Installation
-
-This repository is intended for local development and portfolio review. It has
-not been published to PyPI.
+For any other service that offers an OpenAI-compatible API, set these before you start autodep:
 
 ```bash
-git clone https://github.com/iayush-2005/autodep.git
-cd autodep
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+export AUTODEP_AI_URL=https://example.com/v1
+export AUTODEP_AI_MODEL=model-name
+export AUTODEP_AI_KEY=...   # never put this in a file you commit
 ```
 
-After installation:
+autodep then shows you what it is about to send, and asks first.
 
-```bash
-autodep --help
+## Settings
+
+Put them in `pyproject.toml`. All of them are optional.
+
+```toml
+[tool.autodep]
+ignore = ["gunicorn"]            # packages to leave out of the report
+private = ["mycompany-*"]        # never look these up on PyPI
+ignore_patterns = ["generated"]  # files and folders to skip
+min_package_age_days = 60        # default 30, can only be raised
+cooldown_days = 7                # only install versions at least this old, default 0
+max_file_size = 1048576          # bytes; notebooks may be 20 times larger
+symlink_policy = "skip"          # default: follow file links inside the project
+
+[tool.autodep.mapping]
+"company.tools" = "mycompany-tools"   # import name = package name
 ```
 
-## Development
+A JSON file called `.autodeprc` with the same names works too.
 
-```bash
-python -m pip install -e ".[dev]"
-python -m pytest
-python -m py_compile autodep/*.py autodep/core/*.py autodep/adapters/*.py autodep/ui/*.py scripts/venv_setup.py tests/*.py
-```
+## Limits
 
-The CI workflow runs the editable install, tests, and compile sanity check on
-Python 3.10, 3.11, and 3.12.
+- Imports built from text while a program runs cannot be seen, because nothing is run.
+- Security problems are checked for exact pins and for packages about to be installed. For
+  everything in your environment, use [pip-audit](https://pypi.org/project/pip-audit/) or `uv audit`.
+- autodep is tested on Linux. The Windows and macOS tests run on GitHub but are not required yet.
+- Python is the only language so far.
 
-## Configuration
+[deptry](https://github.com/fpgmaas/deptry) is an excellent, faster choice if you only need the
+comparison in CI.
 
-If present, `.autodeprc` is loaded as a JSON object:
+## Contributing
 
-```json
-{
-  "ignore_patterns": [".custom_cache"],
-  "max_file_size": 1048576,
-  "symlink_policy": "allow-in-root",
-  "require_venv": true,
-  "enabled_adapters": ["python"],
-  "export_requirements": true
-}
-```
+`make install`, `make check`, `make pr`. The details are in [CONTRIBUTING.md](CONTRIBUTING.md),
+and the design is explained in [docs/DESIGN.md](docs/DESIGN.md).
 
-Configured `ignore_patterns` extend the built-in safety ignores instead of
-replacing them.
+## Licence
 
-## Limitations
-
-- Only the Python adapter is implemented.
-- Dependency inference is based on static imports, so dynamic imports are not
-  detected.
-- Default install validation accepts only plain distribution names.
-- `--force` is available for manual override, but normal use should prefer a
-  project-local `.venv`.
-
-## Roadmap
-
-- Adapter plugin discovery through Python entry points.
-- Node.js adapter for `package.json` and JavaScript/TypeScript imports.
-- Go adapter for `go.mod` and package usage.
-- Rust adapter for `Cargo.toml`.
-- Better reporting formats for CI systems.
-- Optional dependency policy profiles for teams.
-
-## Recruiter-Focused Technical Highlights
-
-- Layered CLI architecture with explicit core/adapters/UI/security boundaries.
-- Dataclass-based structured results for scan, check, install plan, and install
-  execution.
-- Security-critical tests for symlink escape prevention, oversized-file
-  skipping, dependency validation, venv-only policy, dry-run/check-only modes,
-  JSON output, stdlib filtering, and local module detection.
-- Release-ready repository hygiene: MIT license, changelog, CI workflow,
-  security policy, contribution guide, demo project, and project description
-  materials.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE) © Ayush Thakur

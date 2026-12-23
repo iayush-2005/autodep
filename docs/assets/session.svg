@@ -1,0 +1,221 @@
+<svg class="rich-terminal" viewBox="0 0 1385 1026.0" xmlns="http://www.w3.org/2000/svg">
+    <!-- Generated with Rich https://www.textualize.io -->
+    <style>
+
+    @font-face {
+        font-family: "Fira Code";
+        src: local("FiraCode-Regular"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Regular.woff2") format("woff2"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Regular.woff") format("woff");
+        font-style: normal;
+        font-weight: 400;
+    }
+    @font-face {
+        font-family: "Fira Code";
+        src: local("FiraCode-Bold"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Bold.woff2") format("woff2"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Bold.woff") format("woff");
+        font-style: bold;
+        font-weight: 700;
+    }
+
+    .terminal-2332787839-matrix {
+        font-family: Fira Code, monospace;
+        font-size: 20px;
+        line-height: 24.4px;
+        font-variant-east-asian: full-width;
+    }
+
+    .terminal-2332787839-title {
+        font-size: 18px;
+        font-weight: bold;
+        font-family: arial;
+    }
+
+    .terminal-2332787839-r1 { fill: #68a0b3 }
+.terminal-2332787839-r2 { fill: #c5c8c6 }
+.terminal-2332787839-r3 { fill: #c5c8c6;font-weight: bold }
+.terminal-2332787839-r4 { fill: #868887 }
+.terminal-2332787839-r5 { fill: #cc555a }
+.terminal-2332787839-r6 { fill: #d0b344 }
+.terminal-2332787839-r7 { fill: #68a0b3;font-weight: bold }
+.terminal-2332787839-r8 { fill: #98a84b }
+    </style>
+
+    <defs>
+    <clipPath id="terminal-2332787839-clip-terminal">
+      <rect x="0" y="0" width="1365.3999999999999" height="975.0" />
+    </clipPath>
+    <clipPath id="terminal-2332787839-line-0">
+    <rect x="0" y="1.5" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-1">
+    <rect x="0" y="25.9" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-2">
+    <rect x="0" y="50.3" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-3">
+    <rect x="0" y="74.7" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-4">
+    <rect x="0" y="99.1" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-5">
+    <rect x="0" y="123.5" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-6">
+    <rect x="0" y="147.9" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-7">
+    <rect x="0" y="172.3" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-8">
+    <rect x="0" y="196.7" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-9">
+    <rect x="0" y="221.1" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-10">
+    <rect x="0" y="245.5" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-11">
+    <rect x="0" y="269.9" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-12">
+    <rect x="0" y="294.3" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-13">
+    <rect x="0" y="318.7" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-14">
+    <rect x="0" y="343.1" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-15">
+    <rect x="0" y="367.5" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-16">
+    <rect x="0" y="391.9" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-17">
+    <rect x="0" y="416.3" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-18">
+    <rect x="0" y="440.7" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-19">
+    <rect x="0" y="465.1" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-20">
+    <rect x="0" y="489.5" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-21">
+    <rect x="0" y="513.9" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-22">
+    <rect x="0" y="538.3" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-23">
+    <rect x="0" y="562.7" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-24">
+    <rect x="0" y="587.1" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-25">
+    <rect x="0" y="611.5" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-26">
+    <rect x="0" y="635.9" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-27">
+    <rect x="0" y="660.3" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-28">
+    <rect x="0" y="684.7" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-29">
+    <rect x="0" y="709.1" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-30">
+    <rect x="0" y="733.5" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-31">
+    <rect x="0" y="757.9" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-32">
+    <rect x="0" y="782.3" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-33">
+    <rect x="0" y="806.7" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-34">
+    <rect x="0" y="831.1" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-35">
+    <rect x="0" y="855.5" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-36">
+    <rect x="0" y="879.9" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-37">
+    <rect x="0" y="904.3" width="1366.4" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2332787839-line-38">
+    <rect x="0" y="928.7" width="1366.4" height="24.65"/>
+            </clipPath>
+    </defs>
+
+    <rect fill="#292929" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="1383" height="1024" rx="8"/><text class="terminal-2332787839-title" fill="#c5c8c6" text-anchor="middle" x="691" y="27">autodep</text>
+            <g transform="translate(26,22)">
+            <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
+            <circle cx="22" cy="0" r="7" fill="#febc2e"/>
+            <circle cx="44" cy="0" r="7" fill="#28c840"/>
+            </g>
+        
+    <g transform="translate(9, 41)" clip-path="url(#terminal-2332787839-clip-terminal)">
+    
+    <g class="terminal-2332787839-matrix">
+    <text class="terminal-2332787839-r1" x="0" y="20" textLength="732" clip-path="url(#terminal-2332787839-line-0)">╭──────────────────────────────────────────────────────────╮</text><text class="terminal-2332787839-r2" x="1366.4" y="20" textLength="12.2" clip-path="url(#terminal-2332787839-line-0)">
+</text><text class="terminal-2332787839-r1" x="0" y="44.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-1)">│</text><text class="terminal-2332787839-r3" x="36.6" y="44.4" textLength="85.4" clip-path="url(#terminal-2332787839-line-1)">autodep</text><text class="terminal-2332787839-r2" x="122" y="44.4" textLength="73.2" clip-path="url(#terminal-2332787839-line-1)">&#160;0.2.0</text><text class="terminal-2332787839-r1" x="719.8" y="44.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-1)">│</text><text class="terminal-2332787839-r2" x="1366.4" y="44.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-1)">
+</text><text class="terminal-2332787839-r1" x="0" y="68.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-2)">│</text><text class="terminal-2332787839-r4" x="36.6" y="68.8" textLength="195.2" clip-path="url(#terminal-2332787839-line-2)">~/broken-project</text><text class="terminal-2332787839-r1" x="719.8" y="68.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-2)">│</text><text class="terminal-2332787839-r2" x="1366.4" y="68.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-2)">
+</text><text class="terminal-2332787839-r1" x="0" y="93.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-3)">│</text><text class="terminal-2332787839-r2" x="36.6" y="93.2" textLength="61" clip-path="url(#terminal-2332787839-line-3)">Type&#160;</text><text class="terminal-2332787839-r1" x="97.6" y="93.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-3)">/</text><text class="terminal-2332787839-r2" x="109.8" y="93.2" textLength="585.6" clip-path="url(#terminal-2332787839-line-3)">&#160;for&#160;commands.&#160;Nothing&#160;changes&#160;without&#160;your&#160;yes.</text><text class="terminal-2332787839-r1" x="719.8" y="93.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-3)">│</text><text class="terminal-2332787839-r2" x="1366.4" y="93.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-3)">
+</text><text class="terminal-2332787839-r1" x="0" y="117.6" textLength="732" clip-path="url(#terminal-2332787839-line-4)">╰──────────────────────────────────────────────────────────╯</text><text class="terminal-2332787839-r2" x="1366.4" y="117.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-4)">
+</text><text class="terminal-2332787839-r2" x="1366.4" y="142" textLength="12.2" clip-path="url(#terminal-2332787839-line-5)">
+</text><text class="terminal-2332787839-r3" x="0" y="166.4" textLength="195.2" clip-path="url(#terminal-2332787839-line-6)">~/broken-project</text><text class="terminal-2332787839-r4" x="219.6" y="166.4" textLength="427" clip-path="url(#terminal-2332787839-line-6)">1&#160;file&#160;·&#160;4&#160;packages&#160;used&#160;·&#160;no&#160;.venv</text><text class="terminal-2332787839-r2" x="1366.4" y="166.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-6)">
+</text><text class="terminal-2332787839-r2" x="1366.4" y="190.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-7)">
+</text><text class="terminal-2332787839-r5" x="0" y="215.2" textLength="158.6" clip-path="url(#terminal-2332787839-line-8)">AD001&#160;error&#160;&#160;</text><text class="terminal-2332787839-r2" x="158.6" y="215.2" textLength="683.2" clip-path="url(#terminal-2332787839-line-8)">&#160;PyYAML&#160;(import&#160;yaml)&#160;is&#160;imported&#160;but&#160;it&#160;is&#160;not&#160;declared</text><text class="terminal-2332787839-r2" x="1366.4" y="215.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-8)">
+</text><text class="terminal-2332787839-r4" x="170.8" y="239.6" textLength="427" clip-path="url(#terminal-2332787839-line-9)">app.py:5&#160;&#160;tip:&#160;use&#160;/write&#160;to&#160;add&#160;it</text><text class="terminal-2332787839-r2" x="1366.4" y="239.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-9)">
+</text><text class="terminal-2332787839-r6" x="0" y="264" textLength="158.6" clip-path="url(#terminal-2332787839-line-10)">AD002&#160;warning</text><text class="terminal-2332787839-r2" x="158.6" y="264" textLength="707.6" clip-path="url(#terminal-2332787839-line-10)">&#160;colorama&#160;is&#160;declared&#160;but&#160;never&#160;imported&#160;(import&#160;colorama)</text><text class="terminal-2332787839-r2" x="1366.4" y="264" textLength="12.2" clip-path="url(#terminal-2332787839-line-10)">
+</text><text class="terminal-2332787839-r4" x="170.8" y="288.4" textLength="1000.4" clip-path="url(#terminal-2332787839-line-11)">pyproject.toml:5&#160;&#160;tip:&#160;remove&#160;it,&#160;or&#160;add&#160;it&#160;to&#160;&quot;ignore&quot;&#160;if&#160;something&#160;else&#160;needs&#160;it</text><text class="terminal-2332787839-r2" x="1366.4" y="288.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-11)">
+</text><text class="terminal-2332787839-r5" x="0" y="312.8" textLength="158.6" clip-path="url(#terminal-2332787839-line-12)">AD003&#160;error&#160;&#160;</text><text class="terminal-2332787839-r2" x="158.6" y="312.8" textLength="793" clip-path="url(#terminal-2332787839-line-12)">&#160;httpx&#160;is&#160;imported&#160;by&#160;the&#160;program&#160;but&#160;only&#160;listed&#160;for&#160;development</text><text class="terminal-2332787839-r2" x="1366.4" y="312.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-12)">
+</text><text class="terminal-2332787839-r4" x="170.8" y="337.2" textLength="597.8" clip-path="url(#terminal-2332787839-line-13)">app.py:1&#160;&#160;tip:&#160;move&#160;it&#160;to&#160;the&#160;normal&#160;dependencies</text><text class="terminal-2332787839-r2" x="1366.4" y="337.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-13)">
+</text><text class="terminal-2332787839-r5" x="0" y="361.6" textLength="158.6" clip-path="url(#terminal-2332787839-line-14)">AD004&#160;error&#160;&#160;</text><text class="terminal-2332787839-r2" x="158.6" y="361.6" textLength="939.4" clip-path="url(#terminal-2332787839-line-14)">&#160;reqeusts:&#160;there&#160;is&#160;no&#160;package&#160;with&#160;this&#160;name&#160;on&#160;PyPI;&#160;did&#160;you&#160;mean&#160;requests?</text><text class="terminal-2332787839-r2" x="1366.4" y="361.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-14)">
+</text><text class="terminal-2332787839-r4" x="170.8" y="386" textLength="97.6" clip-path="url(#terminal-2332787839-line-15)">app.py:3</text><text class="terminal-2332787839-r2" x="1366.4" y="386" textLength="12.2" clip-path="url(#terminal-2332787839-line-15)">
+</text><text class="terminal-2332787839-r5" x="0" y="410.4" textLength="158.6" clip-path="url(#terminal-2332787839-line-16)">AD005&#160;error&#160;&#160;</text><text class="terminal-2332787839-r2" x="158.6" y="410.4" textLength="1207.8" clip-path="url(#terminal-2332787839-line-16)">&#160;jinja2:&#160;version&#160;2.10&#160;has&#160;6&#160;known&#160;security&#160;problems&#160;(CVE-2020-28493,&#160;CVE-2019-10906,&#160;CVE-2024-22195</text><text class="terminal-2332787839-r2" x="1366.4" y="410.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-16)">
+</text><text class="terminal-2332787839-r2" x="0" y="434.8" textLength="329.4" clip-path="url(#terminal-2332787839-line-17)">and&#160;3&#160;more;&#160;fixed&#160;in&#160;3.1.6)</text><text class="terminal-2332787839-r2" x="1366.4" y="434.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-17)">
+</text><text class="terminal-2332787839-r4" x="170.8" y="459.2" textLength="195.2" clip-path="url(#terminal-2332787839-line-18)">pyproject.toml:6</text><text class="terminal-2332787839-r2" x="1366.4" y="459.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-18)">
+</text><text class="terminal-2332787839-r6" x="0" y="483.6" textLength="158.6" clip-path="url(#terminal-2332787839-line-19)">AD006&#160;warning</text><text class="terminal-2332787839-r2" x="158.6" y="483.6" textLength="475.8" clip-path="url(#terminal-2332787839-line-19)">&#160;telnetlib&#160;was&#160;removed&#160;from&#160;Python&#160;3.13</text><text class="terminal-2332787839-r2" x="1366.4" y="483.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-19)">
+</text><text class="terminal-2332787839-r4" x="170.8" y="508" textLength="585.6" clip-path="url(#terminal-2332787839-line-20)">app.py:4&#160;&#160;tip:&#160;replace&#160;it,&#160;or&#160;declare&#160;telnetlib3</text><text class="terminal-2332787839-r2" x="1366.4" y="508" textLength="12.2" clip-path="url(#terminal-2332787839-line-20)">
+</text><text class="terminal-2332787839-r2" x="1366.4" y="532.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-21)">
+</text><text class="terminal-2332787839-r2" x="0" y="556.8" textLength="244" clip-path="url(#terminal-2332787839-line-22)">4&#160;errors,&#160;2&#160;warnings</text><text class="terminal-2332787839-r2" x="1366.4" y="556.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-22)">
+</text><text class="terminal-2332787839-r2" x="1366.4" y="581.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-23)">
+</text><text class="terminal-2332787839-r7" x="0" y="605.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-24)">›</text><text class="terminal-2332787839-r2" x="12.2" y="605.6" textLength="134.2" clip-path="url(#terminal-2332787839-line-24)">&#160;/why&#160;httpx</text><text class="terminal-2332787839-r2" x="1366.4" y="605.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-24)">
+</text><text class="terminal-2332787839-r2" x="0" y="630" textLength="451.4" clip-path="url(#terminal-2332787839-line-25)">&#160;&#160;declared&#160;in&#160;pyproject.toml:10&#160;(dev)</text><text class="terminal-2332787839-r2" x="1366.4" y="630" textLength="12.2" clip-path="url(#terminal-2332787839-line-25)">
+</text><text class="terminal-2332787839-r2" x="0" y="654.4" textLength="280.6" clip-path="url(#terminal-2332787839-line-26)">&#160;&#160;imported&#160;in&#160;app.py:1&#160;</text><text class="terminal-2332787839-r4" x="280.6" y="654.4" textLength="85.4" clip-path="url(#terminal-2332787839-line-26)">runtime</text><text class="terminal-2332787839-r2" x="1366.4" y="654.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-26)">
+</text><text class="terminal-2332787839-r2" x="0" y="678.8" textLength="878.4" clip-path="url(#terminal-2332787839-line-27)">&#160;&#160;AD003&#160;httpx&#160;is&#160;imported&#160;by&#160;the&#160;program&#160;but&#160;only&#160;listed&#160;for&#160;development</text><text class="terminal-2332787839-r2" x="1366.4" y="678.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-27)">
+</text><text class="terminal-2332787839-r2" x="0" y="703.2" textLength="634.4" clip-path="url(#terminal-2332787839-line-28)">&#160;&#160;on&#160;PyPI:&#160;version&#160;0.29.0,&#160;first&#160;released&#160;2019-07-19</text><text class="terminal-2332787839-r2" x="1366.4" y="703.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-28)">
+</text><text class="terminal-2332787839-r2" x="1366.4" y="727.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-29)">
+</text><text class="terminal-2332787839-r7" x="0" y="752" textLength="12.2" clip-path="url(#terminal-2332787839-line-30)">›</text><text class="terminal-2332787839-r2" x="12.2" y="752" textLength="85.4" clip-path="url(#terminal-2332787839-line-30)">&#160;/write</text><text class="terminal-2332787839-r2" x="1366.4" y="752" textLength="12.2" clip-path="url(#terminal-2332787839-line-30)">
+</text><text class="terminal-2332787839-r2" x="1366.4" y="776.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-31)">
+</text><text class="terminal-2332787839-r3" x="0" y="800.8" textLength="48.8" clip-path="url(#terminal-2332787839-line-32)">Edit</text><text class="terminal-2332787839-r2" x="48.8" y="800.8" textLength="183" clip-path="url(#terminal-2332787839-line-32)">&#160;pyproject.toml</text><text class="terminal-2332787839-r2" x="1366.4" y="800.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-32)">
+</text><text class="terminal-2332787839-r4" x="24.4" y="825.2" textLength="183" clip-path="url(#terminal-2332787839-line-33)">@@&#160;-6,2&#160;+6,3&#160;@@</text><text class="terminal-2332787839-r2" x="1366.4" y="825.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-33)">
+</text><text class="terminal-2332787839-r4" x="24.4" y="849.6" textLength="915" clip-path="url(#terminal-2332787839-line-34)">&#160;&#160;&#160;&#160;&#160;&quot;jinja2==2.10&quot;,&#160;&#160;#&#160;AD005:&#160;this&#160;old&#160;version&#160;has&#160;known&#160;security&#160;problems</text><text class="terminal-2332787839-r2" x="1366.4" y="849.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-34)">
+</text><text class="terminal-2332787839-r8" x="24.4" y="874" textLength="256.2" clip-path="url(#terminal-2332787839-line-35)">+&#160;&#160;&#160;&#160;&quot;PyYAML&gt;=6.0.5&quot;,</text><text class="terminal-2332787839-r2" x="1366.4" y="874" textLength="12.2" clip-path="url(#terminal-2332787839-line-35)">
+</text><text class="terminal-2332787839-r4" x="24.4" y="898.4" textLength="24.4" clip-path="url(#terminal-2332787839-line-36)">&#160;]</text><text class="terminal-2332787839-r2" x="1366.4" y="898.4" textLength="12.2" clip-path="url(#terminal-2332787839-line-36)">
+</text><text class="terminal-2332787839-r2" x="1366.4" y="922.8" textLength="12.2" clip-path="url(#terminal-2332787839-line-37)">
+</text><text class="terminal-2332787839-r2" x="0" y="947.2" textLength="122" clip-path="url(#terminal-2332787839-line-38)">Go&#160;ahead?&#160;</text><text class="terminal-2332787839-r4" x="122" y="947.2" textLength="61" clip-path="url(#terminal-2332787839-line-38)">(y/N)</text><text class="terminal-2332787839-r2" x="183" y="947.2" textLength="24.4" clip-path="url(#terminal-2332787839-line-38)">&#160;n</text><text class="terminal-2332787839-r2" x="1366.4" y="947.2" textLength="12.2" clip-path="url(#terminal-2332787839-line-38)">
+</text><text class="terminal-2332787839-r2" x="0" y="971.6" textLength="244" clip-path="url(#terminal-2332787839-line-39)">Nothing&#160;was&#160;changed.</text><text class="terminal-2332787839-r2" x="1366.4" y="971.6" textLength="12.2" clip-path="url(#terminal-2332787839-line-39)">
+</text>
+    </g>
+    </g>
+</svg>

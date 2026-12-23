@@ -1,41 +1,59 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com), and versions follow
+[Semantic Versioning](https://semver.org). Before 1.0, a minor version may contain breaking changes.
 
-This project follows a practical pre-1.0 changelog style. Breaking changes may
-occur before a stable release.
-
-## 0.1.0 - Unreleased
-
-### Added
-
-- Safety-first Python dependency scanner and installer planning flow.
-- Layered architecture with CLI, core orchestration, adapter, policy, config,
-  and UI modules.
-- Python adapter for project detection, scanning, dependency checking, install
-  planning, and install execution.
-- Structured result models for scans, checks, install plans, and project
-  analysis.
-- CLI flags for `--dry-run`, `--check-only`, `--yes`, `--json`, `--no-color`,
-  and `--force`.
-- Central ignore rules, symlink escape prevention, large-file skipping, and
-  parse error reporting.
-- Dependency spec validation before pip install.
-- Venv-only install policy requiring a project-local `.venv` by default.
-- Tests for scanner hardening, dependency validation, CLI behavior, adapter
-  detection, stdlib filtering, local module filtering, and import mapping.
-- GitHub CI workflow, security policy, contributing guide, demo docs, and MIT
-  license.
-
-### Changed
-
-- Refactored from a Python-only CLI flow into a structured adapter-oriented
-  architecture.
-- README rewritten for GitHub portfolio and recruiter review.
+## 0.2.0 - 2026-12-23
 
 ### Security
 
-- Rejected unsafe dependency specs including pip flags, editable installs,
-  URLs, VCS specs, local paths, shell metacharacters, version specifiers, and
-  extras by default.
-- Ensured install subprocesses use argument lists and never `shell=True`.
+- **A `pip.py` file in the scanned project was executed during installs.** Programs now start in an
+  isolated mode, outside the project folder.
+- Unknown imports are no longer installed under a guessed name. Every package is checked first.
+- Project files can no longer switch off the `.venv` rule.
+- File names can no longer send control codes to the terminal.
+- A Python program stored inside the project is never started.
+
+### Added
+
+- Interactive session: run `autodep` without arguments.
+- Comparison with declared dependencies: undeclared, unused and misplaced (AD001 to AD003).
+- Safety guard for suspicious and vulnerable packages (AD004, AD005), with `--allow`.
+- `--check` for CI, `--strict`, `--format github` and `--format sarif`, and a pre-commit hook.
+- `--write` for `pyproject.toml`, requirements files and script headers (PEP 723).
+- uv support, `--create-venv`, `--installer`, `--allow-sdist`, `--offline` and `cooldown_days`.
+- Jupyter notebooks, single scripts, and imports in files that use newer Python syntax.
+- Settings in `[tool.autodep]`, with `mapping`, `ignore` and `private`.
+- Optional AI helper that suggests and explains, off by default.
+
+### Changed
+
+- **Needs Python 3.11 or newer.** Python 3.10 is no longer supported by its authors.
+- **`autodep` without arguments opens the session** in a terminal. Use `autodep .` for one run.
+- **`requirements.txt` is no longer replaced by `pip freeze`** after an install. Use `--write`.
+- Only wheels are installed, and all packages are installed in one step.
+- Declared versions are respected when installing.
+- Exit code 2 now means wrong usage or settings. With `--yes`, a stopped or impossible install
+  gives 1.
+- The JSON output has new fields. Existing names are unchanged, but `confidence` and `reason` have
+  new values, `optional` packages are listed separately, and `adapters` results include `findings`.
+
+### Fixed
+
+- Installed packages were looked up in autodep's own environment instead of the project's.
+- Folders such as `scripts/` were taken for PyPI packages, and `google.cloud` for `google`.
+- Packages with a folder called `env`, `build` or `dist` were only partly scanned.
+- `--json --yes` mixed log lines into the JSON.
+- `--force` could install into the system Python instead of the active environment.
+- `scripts/venv_setup.py` and the start scripts did not work without a prepared environment.
+
+### Removed
+
+- The `autodep-gui` command and `launch.py`. Use `autodep`, `./start.sh` or `start.bat`.
+- `requirements.txt`, `requirements-dev.txt` and the `dev` extra. Use `make install`.
+- `project_structure`, replaced by `docs/DESIGN.md`.
+- The `export_requirements` setting, and unused functions kept for older callers.
+
+## 0.1.0 - never released
+
+- First version: import scanner, `.venv` rule, dry run and JSON output.

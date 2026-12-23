@@ -85,9 +85,12 @@ class ConsoleRenderer:
             | {d.name for s in scan.scripts for d in s.dependencies}
         )
         parts = [count(scan.scanned_files, "file"), count(total, "package") + " used"]
-        if result.environment:
+        if scan.scripts and not scan.files:
+            # A single script brings its own list, so what is installed does not matter.
+            parts.append(f"{len(scan.scripts[0].declared)} listed in its header")
+        elif result.environment:
             parts.append(f"{len(check.installed)} installed, {len(check.missing)} missing")
-        elif not (scan.scripts and not scan.dependencies):
+        else:
             parts.append("no .venv")
         self.out.print(f"[bold]{escape(analysis.project_root)}[/]  [dim]{' · '.join(parts)}[/]")
 

@@ -15,7 +15,15 @@ from rich.panel import Panel
 
 from autodep import __version__, guard
 from autodep.adapters.python_adapter import PythonAdapter
-from autodep.ai import LOCAL_URL, AIError, Assistant, from_environment, question_text
+from autodep.ai import (
+    LOCAL_URL,
+    AIError,
+    Assistant,
+    from_environment,
+    local_models,
+    match_model,
+    question_text,
+)
 from autodep.core.config import Config, ConfigError
 from autodep.core.models import (
     AdapterResult,
@@ -37,7 +45,7 @@ COMMANDS = {
     "/why": "/why NAME: where a package is used, and what PyPI says about it",
     "/allow": "/allow NAME: trust a package that was stopped, for this session",
     "/suggest": "ask the AI helper about unknown imports, then verify its answers",
-    "/ai": "show the AI helper, or: /ai local MODEL, /ai off",
+    "/ai": "show the AI helper, or: /ai local (Ollama), /ai off",
     "/offline": "switch PyPI lookups off or on",
     "/help": "show these commands",
     "/quit": "leave (or press Ctrl-D)",
@@ -56,6 +64,8 @@ class Session:
     client_for: Callable[[Config], PyPIClient]
     assistant: Assistant | None = None
     analysis: ProjectAnalysisResult | None = None
+    list_models: Callable[[], list[str]] = local_models
+    models: list[str] = field(default_factory=list)
     _may_send: set[str] = field(default_factory=set)
 
     # -- what the screen shows ------------------------------------------------------------
@@ -235,10 +245,11 @@ class Session:
         words = argument.split()
         if words[:1] == ["off"]:
             self.assistant = None
-        elif words[:1] == ["local"] and len(words) == 2:
-            self.assistant = Assistant(LOCAL_URL, words[1])
+        elif words[:1] == ["local"] and len(words) <= 2:
+            if not self._use_local_model(words[1] if len(words) == 2 else ""):
+                return
         elif words:
-            self.renderer.error("use /ai, /ai local MODEL or /ai off")
+            self.renderer.error("use /ai, /ai local, /ai local NAME or /ai off")
             return
         if self.assistant:
             self.renderer.note(
@@ -246,9 +257,35 @@ class Session:
             )
         else:
             self.renderer.note(
-                "AI helper: off. With Ollama running, switch it on with /ai local MODEL.\n"
+                "AI helper: off. With Ollama on this computer, switch it on with /ai local.\n"
                 "For another service, set AUTODEP_AI_URL, AUTODEP_AI_MODEL and AUTODEP_AI_KEY."
             )
+
+    def _use_local_model(self, wanted: str) -> bool:
+        """Switch to a model that really exists. Otherwise say what there is to choose from."""
+        try:
+            self.models = self.list_models()
+        except AIError as exc:
+            self.renderer.error(str(exc))
+            return False
+        if not self.models:
+            self.renderer.error(
+                "Ollama has no models yet. Choose a small one at https://ollama.com/library and "
+                "download it with: ollama pull NAME"
+            )
+            return False
+        if not wanted and len(self.models) == 1:
+            wanted = self.models[0]
+        found = match_model(wanted, self.models)
+        if found is None:
+            if wanted:
+                self.renderer.error(f"Ollama has no model called {wanted}")
+            self.renderer.note("Your models:")
+            for name in self.models:
+                self.renderer.note(f"  /ai local {name}")
+            return False
+        self.assistant = Assistant(LOCAL_URL, found)
+        return True
 
     def _permitted(self, assistant: Assistant, text: str) -> bool:
         """Show what would leave the computer, and ask once per server."""
@@ -384,10 +421,15 @@ def run_session(root: Path, config: Config, renderer: ConsoleRenderer) -> int:
                 for name, help_text in COMMANDS.items():
                     if name.startswith(command):
                         yield Completion(name, -len(command), display_meta=help_text)
-            elif command in {"/why", "/allow"}:
-                for name in session.package_names:
-                    if name.lower().startswith(word.lower()):
-                        yield Completion(name, -len(word))
+                return
+            choices = {
+                "/why": session.package_names,
+                "/allow": session.package_names,
+                "/ai": ["local", "off", *(f"local {name}" for name in session.models)],
+            }
+            for name in choices.get(command, []):
+                if name.lower().startswith(word.lower()):
+                    yield Completion(name, -len(word))
 
     colour = renderer.out.color_system is not None and "NO_COLOR" not in os.environ
     style = Style.from_dict(

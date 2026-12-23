@@ -257,7 +257,9 @@ def test_scripts(run: Any, make_project: MakeProject) -> None:
             "old.py": header + "import rich, requests\n",
         }
     )
-    assert run(root / "tool.py", "--check")[0] == cli.PROBLEMS
+    code, out, _ = run(root / "tool.py", "--check")
+    assert code == cli.PROBLEMS
+    assert "0 listed in its header" in out
     assert run(root / "tool.py", "--write", "--yes")[0] == cli.OK
     assert (root / "tool.py").read_text("utf-8") == (
         '#!/usr/bin/env python3\n# /// script\n# dependencies = [\n#     "httpx>=1.0",\n# ]\n# ///\n'

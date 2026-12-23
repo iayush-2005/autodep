@@ -1,0 +1,10 @@
+[project]
+name = "broken-project"
+version = "0.1.0"
+dependencies = [
+    "colorama",      # AD002: nothing imports it
+    "jinja2==2.10",  # AD005: this old version has known security problems
+]
+
+[dependency-groups]
+dev = ["httpx"]  # AD003: app.py needs it, so it is not only for development

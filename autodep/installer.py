@@ -1,199 +1,134 @@
-"""Safe pip install planning and requirements export."""
+"""Plan and run installs with uv or pip."""
+
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 import sys
-import tempfile
+from collections.abc import Iterable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Iterable, List, Optional
 
 from autodep.core.config import Config
 from autodep.core.models import InstallPlan, InstallResult
 from autodep.core.policy import (
-    in_virtualenv,
+    is_relative_to,
+    project_venv_path,
     resolve_root,
     safe_subprocess_run,
     select_install_interpreter,
+    venv_python_path,
 )
 from autodep.core.validation import split_valid_dependencies
-from autodep.logger import get_logger
+from autodep.environment import from_venv
 
-logger = get_logger("installer")
+_ERROR_LINES = 15
 
 
-def build_pip_install_plan(
-    dependencies: Iterable[str],
-    project_path: Optional[Path] = None,
-    config: Optional[Config] = None,
+def find_uv(root: Path) -> str | None:
+    """Full path of uv, but never a program that lives inside the scanned project."""
+    found = shutil.which("uv")
+    return None if found is None or is_relative_to(Path(found), root) else found
+
+
+def build_install_plan(
+    requirements: Iterable[str],
+    project_path: Path,
+    config: Config,
     dry_run: bool = False,
-    force: bool = False,
+    blocked: dict[str, str] | None = None,
 ) -> InstallPlan:
-    """Validate dependencies and build commands before mutation."""
-    root = resolve_root(project_path or Path.cwd())
-    active_config = config or Config(project_root=root)
-    active_config.project_root = root
-    effective_force = force or active_config.force
-
-    accepted, rejected = split_valid_dependencies(dependencies)
-    interpreter, policy_reason = select_install_interpreter(
-        root,
-        require_venv=active_config.require_venv,
-        force=effective_force,
-    )
-
+    """Check everything and write down the exact commands. Changes nothing."""
+    root = resolve_root(project_path)
+    accepted, rejected = split_valid_dependencies(requirements, allow_versions=True)
+    venv = project_venv_path(root)
     plan = InstallPlan(
         dependencies=accepted,
-        interpreter=str(interpreter) if interpreter else sys.executable,
-        target=str(root / ".venv"),
+        target=str(venv),
         rejected=rejected,
         dry_run=dry_run,
+        blocked=dict(blocked or {}),
     )
 
+    def refuse(reason: str) -> InstallPlan:
+        plan.allowed, plan.reason = False, reason
+        return plan
+
     if rejected:
-        plan.allowed = False
-        plan.reason = "one or more dependency specs were rejected by safety policy"
-        return plan
-
+        return refuse("some names were rejected by the safety rules")
     if not accepted:
-        plan.allowed = True
-        plan.reason = "no dependencies to install"
-        return plan
+        return refuse("every missing package was stopped") if blocked else plan
 
-    if interpreter is None:
-        plan.allowed = False
-        plan.reason = policy_reason
-        return plan
+    uv = find_uv(root) if config.installer in {"auto", "uv"} else None
+    if config.installer == "uv" and uv is None:
+        return refuse(
+            "uv is not installed (see https://docs.astral.sh/uv/), or use --installer pip"
+        )
+    plan.installer = "uv" if uv else "pip"
 
-    plan.commands = [
-        [
-            str(interpreter),
-            "-m",
-            "pip",
-            "install",
-            "--disable-pip-version-check",
-            dependency,
-        ]
-        for dependency in accepted
-    ]
-    if policy_reason:
-        plan.reason = policy_reason
+    creating = config.create_venv and not config.force and not venv.exists()
+    if creating:
+        interpreter: Path | None = venv_python_path(venv)
+        plan.commands.append(
+            [uv, "venv", str(venv)] if uv else [sys.executable, "-I", "-m", "venv", str(venv)]
+        )
+    else:
+        interpreter, reason = select_install_interpreter(root, config.require_venv, config.force)
+        if interpreter is None:
+            return refuse(reason)
+        plan.reason = reason
+    plan.interpreter = str(interpreter)
+    if config.force:
+        plan.target = str(Path(plan.interpreter).parent.parent)
+
+    if uv:
+        command = [uv, "pip", "install", "--python", plan.interpreter]
+    else:
+        # -I keeps the current folder off Python's search path. Without it, a file named
+        # pip.py in the scanned project would run instead of the real pip.
+        command = [plan.interpreter, "-I", "-m", "pip", "install", "--disable-pip-version-check"]
+        pip_version = None if creating else from_venv(Path(plan.target or "")).version("pip")
+        if not creating and not config.force and pip_version is None:
+            plan.commands.clear()
+            return refuse("this .venv has no pip. Install uv, or recreate the .venv")
+        if config.cooldown_days and (pip_version is None or int(pip_version.split(".")[0]) < 26):
+            plan.commands.clear()
+            return refuse("cooldown_days needs uv, or pip 26 or newer inside the .venv")
+    if not config.allow_sdist:
+        command += ["--only-binary", ":all:"]
+    if config.cooldown_days:
+        limit = datetime.now(UTC) - timedelta(days=config.cooldown_days)
+        flag = "--exclude-newer" if uv else "--uploaded-prior-to"
+        command += [flag, limit.strftime("%Y-%m-%dT%H:%M:%SZ")]
+    plan.commands.append([*command, *accepted])
     return plan
 
 
 def install_plan(plan: InstallPlan) -> InstallResult:
-    """Execute a plan that has already passed validation."""
-    if plan.dry_run:
-        return InstallResult(
-            success=plan.allowed,
-            plan=plan,
-            rejected=dict(plan.rejected),
-            skipped=list(plan.dependencies),
-            message="dry run; no installation performed",
-        )
-
-    if not plan.allowed:
-        return InstallResult(
-            success=False,
-            plan=plan,
-            rejected=dict(plan.rejected),
-            skipped=list(plan.dependencies),
-            message=plan.reason,
-        )
-
-    installed: List[str] = []
-    failed: List[str] = []
-
+    """Run a plan that has already been checked and confirmed."""
+    result = InstallResult(success=plan.allowed, plan=plan, rejected=dict(plan.rejected))
+    if plan.dry_run or not plan.allowed or not plan.commands:
+        result.skipped = list(plan.dependencies)
+        result.message = plan.reason or "nothing was installed"
+        return result
     for command in plan.commands:
-        dependency = command[-1]
         try:
+            # Start from the home folder so that uv ignores settings such as a different
+            # package index in the scanned project's own files.
             safe_subprocess_run(
-                command,
-                check=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
+                command, check=True, capture_output=True, text=True, cwd=Path.home()
             )
-            installed.append(dependency)
-            logger.info("Installed %s", dependency)
-        except subprocess.CalledProcessError:
-            failed.append(dependency)
-            logger.error("Failed to install %s", dependency)
-
-    return InstallResult(
-        success=not failed,
-        plan=plan,
-        installed=installed,
-        failed=failed,
-        rejected=dict(plan.rejected),
-        message="installation complete" if not failed else "one or more installs failed",
-    )
-
-
-def install_missing_modules(
-    modules: Iterable[str],
-    project_path: Optional[Path] = None,
-    force: bool = False,
-) -> bool:
-    """Compatibility wrapper for legacy callers."""
-    plan = build_pip_install_plan(modules, project_path=project_path, force=force)
-    return install_plan(plan).success
-
-
-def export_requirements(
-    project_path: Path,
-    interpreter: Optional[str] = None,
-    config: Optional[Config] = None,
-) -> bool:
-    """Write requirements.txt through a temporary file and atomic replace."""
-    root = resolve_root(project_path)
-    active_config = config or Config(project_root=root)
-    selected_interpreter = interpreter
-
-    if selected_interpreter is None:
-        candidate, reason = select_install_interpreter(
-            root,
-            require_venv=active_config.require_venv,
-            force=active_config.force,
-        )
-        if candidate is None:
-            logger.error("Cannot export requirements: %s", reason)
-            return False
-        selected_interpreter = str(candidate)
-
-    req_file = root / "requirements.txt"
-    backup_file = root / "requirements.txt.bak"
-    temp_name: Optional[str] = None
-
-    try:
-        completed = safe_subprocess_run(
-            [selected_interpreter, "-m", "pip", "freeze"],
-            check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-
-        with tempfile.NamedTemporaryFile(
-            "w",
-            encoding="utf-8",
-            dir=str(root),
-            prefix=".requirements.",
-            suffix=".tmp",
-            delete=False,
-        ) as handle:
-            temp_name = handle.name
-            handle.write(completed.stdout)
-
-        if req_file.exists():
-            shutil.copy2(req_file, backup_file)
-        os.replace(temp_name, req_file)
-        temp_name = None
-        return True
-    except Exception as exc:
-        logger.error("Failed to export requirements: %s", exc)
-        return False
-    finally:
-        if temp_name and Path(temp_name).exists():
-            Path(temp_name).unlink()
+        except (subprocess.CalledProcessError, OSError) as exc:
+            output = str(getattr(exc, "stderr", None) or exc).strip()
+            result.success = False
+            result.failed = list(plan.dependencies)
+            result.message = "\n".join(output.splitlines()[-_ERROR_LINES:])
+            if "--only-binary" in command and ("binary" in output or "No matching dist" in output):
+                result.message += (
+                    "\nautodep installs ready-made wheels only, because building a package runs "
+                    "its code. If you trust these packages, add --allow-sdist."
+                )
+            return result
+    result.installed = list(plan.dependencies)
+    result.message = "installation complete"
+    return result

@@ -1,9 +1,13 @@
+"""Central rules for what is never scanned."""
+
 from __future__ import annotations
 
-from fnmatch import fnmatch
+import re
+from collections.abc import Iterable
+from fnmatch import translate
+from functools import lru_cache
+from os.path import normcase
 from pathlib import Path
-from typing import Iterable
-
 
 DEFAULT_IGNORE_PATTERNS = (
     ".git",
@@ -11,20 +15,34 @@ DEFAULT_IGNORE_PATTERNS = (
     ".svn",
     "node_modules",
     "__pycache__",
+    "__pypackages__",
+    ".ipynb_checkpoints",
     ".pytest_cache",
     ".mypy_cache",
     ".ruff_cache",
     ".tox",
     ".nox",
+    ".pixi",
     ".eggs",
     "*.egg-info",
-    "build",
-    "dist",
     "site-packages",
     ".venv",
-    "venv",
-    "env",
 )
+
+# These are usually generated folders, but they are also normal names for a package. An
+# __init__.py inside shows that it is real code.
+AMBIGUOUS_FOLDERS = frozenset({"build", "dist", "env", "venv"})
+
+
+def is_generated_folder(path: Path) -> bool:
+    if (path / "pyvenv.cfg").is_file() or (path / "conda-meta").is_dir():
+        return True
+    return path.name in AMBIGUOUS_FOLDERS and not (path / "__init__.py").is_file()
+
+
+@lru_cache(maxsize=32)
+def _compiled(patterns: tuple[str, ...]) -> re.Pattern[str]:
+    return re.compile("|".join(translate(normcase(pattern)) for pattern in patterns) or r"(?!)")
 
 
 def matches_ignore(path: Path, root: Path, patterns: Iterable[str]) -> bool:
@@ -32,11 +50,7 @@ def matches_ignore(path: Path, root: Path, patterns: Iterable[str]) -> bool:
         relative = path.relative_to(root)
     except ValueError:
         return True
-
-    relative_text = relative.as_posix()
-    for pattern in patterns:
-        if fnmatch(path.name, pattern) or fnmatch(relative_text, pattern):
-            return True
-        if any(fnmatch(part, pattern) for part in relative.parts):
-            return True
-    return False
+    ignored = _compiled(tuple(patterns))
+    if ignored.match(normcase(relative.as_posix())):
+        return True
+    return any(ignored.match(normcase(part)) for part in relative.parts)

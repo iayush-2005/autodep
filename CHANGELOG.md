@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and versions 
 - Jupyter notebooks, single scripts, and imports in files that use newer Python syntax.
 - Settings in `[tool.autodep]`, with `mapping`, `ignore` and `private`.
 - Optional AI helper that suggests and explains, off by default.
+  `/ai local` lists the models Ollama has, and cloud models are not mistaken for local ones.
 
 ### Changed
 

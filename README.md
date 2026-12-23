@@ -143,11 +143,15 @@ It is off by default. When it is on, you can ask questions in the session, and `
 propose packages for unknown imports. It cannot install or write anything, and every name it
 proposes has to pass the same safety guard.
 
-With [Ollama](https://ollama.com) running, nothing leaves your computer:
+With [Ollama](https://ollama.com) running, nothing leaves your computer. This lists the models you
+have, or starts the only one:
 
 ```text
-/ai local MODEL
+/ai local
 ```
+
+Models that Ollama marks as `cloud` run on its servers, so autodep treats them like any other
+service.
 
 For any other service that offers an OpenAI-compatible API, set these before you start autodep:
 

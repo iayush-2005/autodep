@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -14,7 +15,7 @@ from autodep.core.models import Finding
 from autodep.core.orchestrator import Orchestrator
 from autodep.pypi import PyPIClient
 from autodep.ui.console import ConsoleRenderer
-from autodep.ui.session import COMMANDS, Session, make_session
+from autodep.ui.session import COMMANDS, Session, make_session, run_session
 from tests.conftest import FakePyPI, MakeProject
 
 
@@ -25,8 +26,8 @@ class FakeModel:
         self.answer, self.status = answer, status
         self.sent: list[tuple[str, dict[str, str], str]] = []
 
-    def __call__(self, url: str, headers: dict[str, str], body: bytes) -> tuple[int, bytes]:
-        self.sent.append((url, headers, body.decode()))
+    def __call__(self, url: str, headers: dict[str, str], body: bytes | None) -> tuple[int, bytes]:
+        self.sent.append((url, headers, (body or b"").decode()))
         return self.status, json.dumps(
             {"choices": [{"message": {"content": self.answer}}]}
         ).encode()
@@ -224,15 +225,75 @@ def test_suggestions_are_verified(
     assert ("AD001", "real-genai") in [(item.code, item.package) for item in session.findings]
 
 
-def test_ai_commands(start: StartSession) -> None:
+def test_choosing_a_local_model(start: StartSession, capsys: pytest.CaptureFixture[str]) -> None:
     session = start({"app.py": ""})
+    session.list_models = lambda: ["llama:latest", "tiny:1b"]
+    session.handle("/ai local")
+    assert session.assistant is None
+    assert "/ai local tiny:1b" in capsys.readouterr().out
+    session.handle("/ai local model")
+    assert session.assistant is None
+    assert "no model called model" in capsys.readouterr().err
     session.handle("/ai local llama")
     assert session.assistant is not None
-    assert "llama on this computer" in session.status_line()
+    assert session.assistant.model == "llama:latest"
+    assert "llama:latest on this computer" in session.status_line()
     session.handle("/ai wrong words here")
     session.handle("/suggest")  # nothing unknown, so the model is not contacted
     session.handle("/ai off")
     assert session.assistant is None
+    session.list_models = lambda: ["only:1b"]
+    session.handle("/ai local")
+    assert session.assistant is not None
+
+
+def test_no_local_models(start: StartSession, capsys: pytest.CaptureFixture[str]) -> None:
+    def stopped() -> list[str]:
+        raise AIError("Ollama is not running")
+
+    session = start({"app.py": ""})
+    session.list_models = stopped
+    session.handle("/ai local")
+    session.list_models = list
+    session.handle("/ai local x")
+    assert session.assistant is None
+    err = capsys.readouterr().err
+    assert "not running" in err
+    assert "ollama pull" in err
+
+
+def test_listing_models() -> None:
+    def answer(status: int, body: bytes) -> ai.Post:
+        return lambda url, headers, sent: (status, body)
+
+    assert ai.local_models(answer(200, b'{"data": [{"id": "b"}, {"id": "a"}]}')) == ["a", "b"]
+    assert ai.local_models(answer(200, b'{"data": null}')) == []
+    for post in (answer(500, b""), answer(200, b"[]"), answer(200, b"<html>")):
+        with pytest.raises(AIError):
+            ai.local_models(post)
+
+    def refused(url: str, headers: dict[str, str], body: bytes | None) -> tuple[int, bytes]:
+        raise AIError("connection refused")
+
+    with pytest.raises(AIError, match="ollama serve"):
+        ai.local_models(refused)
+
+
+def test_cloud_models_do_not_count_as_local(start: StartSession) -> None:
+    model = FakeModel()
+    helper = Assistant(ai.LOCAL_URL, "big:120b-cloud", post=model)
+    assert not helper.is_local
+    assert "Ollama's cloud" in helper.label
+    session = start({"app.py": "import requests"}, [False])
+    session.assistant = helper
+    session.handle("why?")  # asks first, and the answer is no
+    assert model.sent == []
+
+
+@pytest.mark.parametrize(("status", "words"), [(404, "know the model m"), (401, "the key")])
+def test_server_errors_are_explained(status: int, words: str) -> None:
+    with pytest.raises(AIError, match=words):
+        Assistant(ai.LOCAL_URL, "m", post=FakeModel(status=status)).explain("x", [])
 
 
 @pytest.mark.parametrize("answer", ["no json", "{bad}", "[1]"])
@@ -256,3 +317,45 @@ def test_question_text_has_no_paths() -> None:
     text = question_text("q" * 9999, [finding])
     assert "secret" not in text
     assert len(text) < 2200
+
+
+# -- the real prompt, driven by key presses ---------------------------------------------
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX terminal input")
+def test_the_prompt_itself(
+    make_project: MakeProject, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from prompt_toolkit.application import create_app_session
+    from prompt_toolkit.input import create_pipe_input
+    from prompt_toolkit.output import DummyOutput
+
+    root = make_project({"app.py": "import requests"})
+    target = root / "requirements.txt"
+    seen: list[bool] = []
+    change = Session._change
+
+    def watched(self: Session, install: bool) -> None:
+        change(self, install)
+        seen.append(target.exists())
+
+    monkeypatch.setattr(Session, "_change", watched)
+    down = "\x1b[B"
+    keys = [
+        "/nonsense\r",
+        "typed by mistake\x03",  # Ctrl-C clears the line
+        "/write\r", "\r",  # the first choice is No
+        "/write\r", down + "\r",  # the second is Yes
+        "/why requests\r",
+        "\x04",  # Ctrl-D leaves
+    ]  # fmt: skip
+    with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+        for key in keys:
+            pipe.send_text(key)
+        code = run_session(root, Config(offline=True), ConsoleRenderer(no_color=True))
+    captured = capsys.readouterr()
+    assert code == 0
+    assert seen == [False, True]
+    assert target.read_text("utf-8") == "requests\n"
+    assert "no command /nonsense" in captured.err
+    assert "imported in app.py:1" in captured.out

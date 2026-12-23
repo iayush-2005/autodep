@@ -1,12 +1,14 @@
 """Security policy helpers."""
+
 from __future__ import annotations
 
 import os
 import platform
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Any
 
 
 def resolve_root(project_path: Path) -> Path:
@@ -42,12 +44,6 @@ def venv_python_path(venv_path: Path) -> Path:
     return venv_path.resolve() / scripts_dir / exe
 
 
-def interpreter_prefix(interpreter: Optional[Path] = None) -> Path:
-    if interpreter is not None and Path(interpreter).resolve() != Path(sys.executable).resolve():
-        return Path(interpreter).resolve().parent.parent
-    return Path(sys.prefix).resolve()
-
-
 def in_virtualenv() -> bool:
     return hasattr(sys, "real_prefix") or (
         hasattr(sys, "base_prefix") and sys.base_prefix != sys.prefix
@@ -70,7 +66,7 @@ def is_valid_project_venv(project_root: Path) -> bool:
     return (venv_path / "pyvenv.cfg").is_file() and venv_python_path(venv_path).exists()
 
 
-def active_venv_for_project(project_root: Path) -> Optional[Path]:
+def active_venv_for_project(project_root: Path) -> Path | None:
     if not in_virtualenv():
         return None
     current = Path(sys.executable)
@@ -79,37 +75,50 @@ def active_venv_for_project(project_root: Path) -> Optional[Path]:
     return None
 
 
-def select_install_interpreter(project_root: Path, require_venv: bool = True, force: bool = False) -> tuple[Optional[Path], str]:
-    """
-    Select the interpreter allowed to mutate dependencies.
+def _is_tool_install() -> bool:
+    """True when pipx or `uv tool` put autodep in a private environment of its own."""
+    prefix = Path(sys.prefix)
+    return any((prefix / name).is_file() for name in ("pipx_metadata.json", "uv-receipt.toml"))
 
-    Default installs target only project_root/.venv. Force uses the current
-    interpreter for explicit manual overrides.
-    """
+
+def forced_interpreter() -> Path | None:
+    """The interpreter --force installs into: the activated environment, else our own."""
+    active = os.environ.get("VIRTUAL_ENV")
+    if active and (Path(active) / "pyvenv.cfg").is_file():
+        return venv_python_path(Path(active))
+    return None if _is_tool_install() else Path(sys.executable)
+
+
+def select_install_interpreter(
+    project_root: Path, require_venv: bool = True, force: bool = False
+) -> tuple[Path | None, str]:
+    """Pick the only Python that packages may be installed into, or explain why not."""
     root = project_root.resolve()
-    approved_venv = project_venv_path(root)
-    approved_python = venv_python_path(approved_venv)
-    current = Path(sys.executable).resolve()
+    if force or not require_venv:
+        interpreter = forced_interpreter()
+        if interpreter is None:
+            return None, "--force needs an activated virtual environment to install into"
+        return interpreter, "installing outside the project's .venv because of --force"
 
-    if require_venv and not force:
-        if is_valid_project_venv(root):
-            return approved_python, ""
-        if is_project_venv_interpreter(current, root) and (approved_venv / "pyvenv.cfg").is_file():
-            return current, ""
-        return None, f"install requires approved project virtual environment: {approved_venv}"
+    venv = project_venv_path(root)
+    if not is_valid_project_venv(root):
+        return (
+            None,
+            "this project has no virtual environment (.venv); add --create-venv to make one",
+        )
+    python = venv_python_path(venv)
+    if platform.system() != "Windows" and is_relative_to(python, root):
+        # A normal .venv links to a Python elsewhere on the system. A program stored inside
+        # the project is project code, and we never run project code.
+        return None, "the .venv contains its own Python program; recreate it before installing"
+    return python, ""
 
-    if force:
-        return current, "venv policy bypassed by force"
 
-    return current, ""
-
-
-def safe_subprocess_run(args: Iterable[str], **kwargs) -> subprocess.CompletedProcess:
-    """Central subprocess gate: argument lists only, never shell=True."""
+def safe_subprocess_run(args: Iterable[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    """The only way autodep starts another program: a list of strings, never a shell."""
     command = list(args)
     if not command or not all(isinstance(part, str) for part in command):
         raise ValueError("subprocess command must be a non-empty list of strings")
-    if kwargs.get("shell"):
+    if kwargs.pop("shell", False):
         raise ValueError("shell=True is not allowed")
-    kwargs["shell"] = False
-    return subprocess.run(command, **kwargs)
+    return subprocess.run(command, shell=False, check=kwargs.pop("check", False), **kwargs)

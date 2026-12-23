@@ -1,80 +1,26 @@
-# Project Description
+# Project description
 
-## Short GitHub Description
+Ready-made texts for a profile, CV or interview.
 
-Safety-first Python dependency scanner and install planner with a layered
-adapter architecture, secure CLI modes, JSON output, and tests for
-security-critical behavior.
+## GitHub description
 
-## Resume Bullet
+Finds the packages your Python project really needs, and stops fake, misspelled and vulnerable ones
+before they are installed.
 
-- Built `autodep`, a safety-first Python CLI that statically scans imports,
-  filters stdlib/local modules, maps imports to package distributions, validates
-  install specs, and enforces project-local virtual environments with tests for
-  symlink escape prevention, dry-run/check-only behavior, and JSON output.
+## CV line
 
-## LinkedIn Project Description
+Built **autodep**, a Python command-line tool that matches imports to packages by static analysis,
+verifies unfamiliar names by reading wheel indexes on PyPI with partial downloads, and blocks
+typosquatted or AI-invented packages before installation. Tested offline on Python 3.11 to 3.15.
 
-`autodep` is a Python CLI project focused on secure dependency discovery and
-install planning. It uses a layered architecture with CLI, orchestration,
-adapter, policy, config, and UI modules. The current Python adapter scans source
-files without executing project code, filters standard-library and local
-modules, maps common import names to distributions, and builds an explicit pip
-install plan before any mutation. The project includes tests, CI, security
-documentation, and a demo project for review.
+## In an interview
 
-## Technical Deep Dive
-
-The project separates user interaction from dependency logic. The CLI handles
-arguments, output format, and confirmation. The core orchestrator discovers
-adapters, runs scan/check/plan stages, and returns structured dataclass results.
-The Python adapter owns Python-specific scanning, import normalization,
-dependency checks, and pip planning. Security policy is centralized around root
-containment, symlink handling, dependency spec validation, virtual environment
-selection, and subprocess execution. This keeps safety-sensitive logic testable
-and reusable.
-
-## Interview Explanation
-
-I built `autodep` to solve a common developer workflow problem without taking
-unsafe shortcuts. Instead of importing code or installing whatever string appears
-in a file, the tool performs static AST scanning, reports diagnostics, filters
-local and standard-library modules, validates dependency specs, and requires a
-project-local virtual environment before installing. The codebase is structured
-so future languages can be added as adapters without rewriting the CLI.
-
-## Architecture Explanation
-
-```text
-CLI/UI -> Core Orchestrator -> Adapter -> Security/Policy Helpers
-                 |
-                 +-> Structured Models
-                 +-> Config and Ignore Rules
-```
-
-- CLI/UI: argument parsing, Rich/plain output, JSON output, confirmation.
-- Core: adapter discovery, scan/check/install-plan orchestration.
-- Adapter: language-specific detection, scanning, dependency checking, and
-  install execution.
-- Security/policy: root containment, symlink rules, dependency validation,
-  venv-only installs, and safe subprocess execution.
-
-## Security Highlights
-
-- No project code execution during scanning.
-- Symlink escape prevention.
-- Oversized-file skipping.
-- Parse errors and skipped files are reported.
-- Unsafe dependency specs are rejected before pip.
-- Subprocesses use argument lists only.
-- Installs require a real project-local `.venv` unless explicitly forced.
-- `--dry-run` and `--check-only` are non-mutating.
-
-## Future Improvements
-
-- Entry-point based plugin discovery.
-- Node.js adapter for JavaScript/TypeScript projects.
-- Go adapter for `go.mod` workflows.
-- Rust adapter for `Cargo.toml` workflows.
-- CI-friendly report formats.
-- Optional organization-level dependency policy profiles.
+- **Problem:** forgotten dependencies break projects, and simple auto-installers trust any name.
+  AI tools invent package names, and attackers register them.
+- **Interesting part:** a wheel is a zip file, and a zip keeps its list of files at the end. autodep
+  downloads only that end, so it can see what a package provides without downloading or running it.
+- **Hardest bug:** `python -m pip` searches the current folder first, so a `pip.py` in a scanned
+  project was executed. The fix is Python's isolated mode and a different working folder, with a
+  test that installs a real package next to hostile files.
+- **A decision with numbers:** rewriting the scanner in Rust was measured and postponed. See
+  [DESIGN.md](DESIGN.md#rust-not-now).

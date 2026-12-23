@@ -1,0 +1,220 @@
+"""Add dependencies to the file the project already uses, keeping comments and layout.
+
+Every change is planned first and shown to the user. Each edited TOML file is read back and
+compared with the expected result, so a formatting surprise can never lose a setting.
+"""
+
+from __future__ import annotations
+
+import copy
+import os
+import re
+import tempfile
+import tomllib
+from collections.abc import Callable, MutableMapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import tomlkit
+from tomlkit.items import Array
+
+from autodep.core.models import RUNTIME, WritePlan
+from autodep.core.policy import ensure_within_root
+from autodep.scanner import HEADER
+
+
+@dataclass(frozen=True)
+class Addition:
+    name: str
+    version: str = ""
+    scope: str = RUNTIME
+
+    @property
+    def text(self) -> str:
+        # Local builds such as 2.1+cu121 cannot be used with >=.
+        return (
+            f"{self.name}>={self.version}"
+            if re.fullmatch(r"[0-9][\w.!]*", self.version)
+            else self.name
+        )
+
+
+def plan_project_writes(root: Path, additions: list[Addition]) -> list[WritePlan]:
+    """Choose the right file and prepare its new text. Nothing is saved here."""
+    if not additions:
+        return []
+    names = " ".join(item.name for item in additions)
+    pyproject = root / "pyproject.toml"
+    if pyproject.is_file():
+        document = tomllib.loads(pyproject.read_text("utf-8"))
+        project = document.get("project")
+        if isinstance(project, dict):
+            if "dependencies" in (project.get("dynamic") or []):
+                problem = "its dependencies are marked dynamic, so add them in their source file"
+                return [WritePlan("pyproject.toml", problem=problem)]
+            return [_plan(root, "pyproject.toml", additions, _edit_pyproject)]
+        tool = document.get("tool")
+        if isinstance(tool, dict) and "poetry" in tool:
+            problem = f"this is a Poetry project, so run: poetry add {names}"
+            return [WritePlan("pyproject.toml", problem=problem)]
+    if (root / "Pipfile").is_file():
+        return [
+            WritePlan(
+                "Pipfile", problem=f"this is a Pipenv project, so run: pipenv install {names}"
+            )
+        ]
+    for name in ("setup.cfg", "setup.py"):
+        path = root / name
+        if path.is_file() and "install_requires" in path.read_text("utf-8", errors="replace"):
+            return [WritePlan(name, problem="add these to install_requires by hand")]
+
+    main = "requirements.in" if (root / "requirements.in").is_file() else "requirements.txt"
+    dev_files = ("requirements-dev.txt", "dev-requirements.txt", "requirements_dev.txt")
+    dev = next((name for name in dev_files if (root / name).is_file()), main)
+    runtime_items = [item for item in additions if item.scope == RUNTIME or dev == main]
+    dev_items = [item for item in additions if item not in runtime_items]
+    return [
+        _plan(root, name, items, _edit_requirements)
+        for name, items in ((main, runtime_items), (dev, dev_items))
+        if items
+    ]
+
+
+def plan_script_write(root: Path, file: str, additions: list[Addition]) -> WritePlan:
+    return _plan(root, file, additions, _edit_script)
+
+
+def _plan(
+    root: Path, name: str, additions: list[Addition], edit: Callable[[str, list[Addition]], str]
+) -> WritePlan:
+    path = ensure_within_root(root / name, root)
+    if path.exists() and not path.is_file():
+        return WritePlan(name, problem="it is not a normal file")
+    plan = WritePlan(name, added=[item.text for item in additions], created=not path.exists())
+    try:
+        plan.before = "" if plan.created else path.read_bytes().decode("utf-8")
+        plan.after = edit(plan.before, additions)
+    except UnicodeDecodeError:
+        plan.problem = "the file is not UTF-8 text, so convert it first"
+    except ValueError as exc:
+        plan.problem = str(exc)
+    return plan
+
+
+def apply_write(root: Path, plan: WritePlan) -> None:
+    """Save a planned change in one step, unless the file changed in the meantime."""
+    path = ensure_within_root(root / plan.path, root)
+    current = path.read_bytes().decode("utf-8") if path.exists() else ""
+    if current != plan.before:
+        plan.problem = "the file changed while autodep was running, so it was left alone"
+        return
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=".autodep-")
+    try:
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(plan.after.encode("utf-8"))
+        Path(temporary).chmod(path.stat().st_mode & 0o777 if path.exists() else 0o644)
+        Path(temporary).replace(path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+    plan.written = True
+
+
+# -- the three formats ------------------------------------------------------------------
+
+
+def _edit_requirements(before: str, additions: list[Addition]) -> str:
+    if "autogenerated by" in before or "--hash=" in before:
+        raise ValueError("this file is generated by another tool, so add them in its source file")
+    newline = "\r\n" if "\r\n" in before else "\n"
+    gap = newline if before and not before.endswith("\n") else ""
+    return before + gap + "".join(f"{item.text}{newline}" for item in additions)
+
+
+def _edit_pyproject(before: str, additions: list[Addition]) -> str:
+    expected = tomllib.loads(before)
+    document: Any = tomlkit.parse(before)
+    for is_runtime in (True, False):
+        texts = [item.text for item in additions if (item.scope == RUNTIME) == is_runtime]
+        if not texts:
+            continue
+        keys = ("project", "dependencies") if is_runtime else _dev_location(expected)
+        _append(document, keys, texts)
+        _append_plain(expected, keys, texts)
+    return _verified(tomlkit.dumps(document), expected)
+
+
+def _dev_location(document: dict[str, Any]) -> tuple[str, ...]:
+    """Prefer dependency groups (PEP 735) unless the project already uses a 'dev' extra."""
+    extras = document["project"].get("optional-dependencies")
+    uses_extra = isinstance(extras, dict) and "dev" in extras
+    if uses_extra and "dependency-groups" not in document:
+        return ("project", "optional-dependencies", "dev")
+    return ("dependency-groups", "dev")
+
+
+def _edit_script(before: str, additions: list[Addition]) -> str:
+    newline = "\r\n" if "\r\n" in before else "\n"
+    source = before.replace("\r\n", "\n")
+    texts = [item.text for item in additions]
+    match = HEADER.search(source)
+    if match:
+        body = "".join(
+            line[2:] if line.startswith("# ") else line[1:]
+            for line in match["body"].splitlines(True)
+        )
+        expected = tomllib.loads(body)
+        document: Any = tomlkit.parse(body)
+        _append(document, ("dependencies",), texts)
+        _append_plain(expected, ("dependencies",), texts)
+        toml = _verified(tomlkit.dumps(document), expected)
+        start, end = match.start("body"), match.end("body")
+        after = source[:start] + _commented(toml) + source[end:]
+    else:
+        if "# /// script" in source:
+            raise ValueError("its script header is broken: the closing '# ///' line is missing")
+        document = tomlkit.document()
+        _append(document, ("dependencies",), texts)
+        block = f"# /// script\n{_commented(tomlkit.dumps(document))}# ///\n"
+        lines = source.splitlines(True)
+        # A shebang and a coding comment must stay in the first two lines.
+        keep = 0
+        while keep < min(2, len(lines)) and re.match(r"#!|#.*coding[:=]", lines[keep]):
+            keep += 1
+        after = "".join(lines[:keep]) + block + "".join(lines[keep:])
+    return after.replace("\n", newline)
+
+
+def _commented(text: str) -> str:
+    return "".join(f"# {line}\n" if line else "#\n" for line in text.splitlines())
+
+
+def _append(document: Any, keys: tuple[str, ...], texts: list[str]) -> None:
+    for key in keys[:-1]:
+        if key not in document:
+            document[key] = tomlkit.table()
+        document = document[key]
+        if not isinstance(document, MutableMapping):
+            raise ValueError(f"{key} is not a table")
+    if keys[-1] not in document:
+        document[keys[-1]] = tomlkit.array()
+    array = document[keys[-1]]
+    if not isinstance(array, Array):
+        raise ValueError(f"{'.'.join(keys)} is not a list")
+    if len(array) == 0:
+        array.multiline(True)
+    for text in texts:
+        array.append(text)
+
+
+def _append_plain(document: Any, keys: tuple[str, ...], texts: list[str]) -> None:
+    for key in keys[:-1]:
+        document = document.setdefault(key, {})
+    document.setdefault(keys[-1], []).extend(copy.copy(texts))
+
+
+def _verified(text: str, expected: dict[str, Any]) -> str:
+    if tomllib.loads(text) != expected:
+        raise ValueError("it could not be edited safely, so add these by hand")
+    return text

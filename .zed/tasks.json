@@ -1,0 +1,7 @@
+[
+  {"label": "autodep: open session", "command": "make run"},
+  {"label": "autodep: check everything", "command": "make check"},
+  {"label": "autodep: run tests", "command": "make test"},
+  {"label": "autodep: tidy code", "command": "make format"},
+  {"label": "autodep: test this file", "command": ".venv/bin/python -m pytest \"$ZED_FILE\""}
+]

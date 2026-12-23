@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+uv.lock linguist-generated=true
+autodep/data/packages.txt linguist-generated=true

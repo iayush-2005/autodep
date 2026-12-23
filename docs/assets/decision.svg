@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 592" width="1000" height="592" role="img" aria-labelledby="t d">
+<title id="t">How autodep decides</title>
+<desc id="d">A seven-step ladder of evidence on the left, and the safety guard with six questions on the right.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#93a5b8"/></marker></defs>
+<rect width="1000" height="592" rx="16" fill="#0e1621"/>
+<text x="40" y="50" fill="#e8eef5" font-size="22" font-weight="700" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">How one import becomes one package</text>
+<text x="40" y="76" fill="#93a5b8" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">The first answer wins. Every step uses evidence, and nothing in your project is ever executed.</text>
+<rect x="40" y="104" width="560" height="48" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="62" y="134" fill="#5ccfe6" font-size="16" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">1</text>
+<text x="92" y="134" fill="#e8eef5" font-size="16" font-weight="600" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Part of Python?</text>
+<text x="248" y="134" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">json, pathlib</text>
+<text x="582" y="134" fill="#7fd88f" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">nothing to do</text>
+<path d="M66 152 v10" stroke="#2b3d52" stroke-width="2"/><rect x="40" y="162" width="560" height="48" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="62" y="192" fill="#5ccfe6" font-size="16" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">2</text>
+<text x="92" y="192" fill="#e8eef5" font-size="16" font-weight="600" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Your own code?</text>
+<text x="248" y="192" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">your files and folders</text>
+<text x="582" y="192" fill="#7fd88f" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">nothing to do</text>
+<path d="M66 210 v10" stroke="#2b3d52" stroke-width="2"/><rect x="40" y="220" width="560" height="48" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="62" y="250" fill="#5ccfe6" font-size="16" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">3</text>
+<text x="92" y="250" fill="#e8eef5" font-size="16" font-weight="600" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">In your settings?</text>
+<text x="248" y="250" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">[tool.autodep.mapping]</text>
+<text x="582" y="250" fill="#7fd88f" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">use it</text>
+<path d="M66 268 v10" stroke="#2b3d52" stroke-width="2"/><rect x="40" y="278" width="560" height="48" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="62" y="308" fill="#5ccfe6" font-size="16" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">4</text>
+<text x="92" y="308" fill="#e8eef5" font-size="16" font-weight="600" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Declared?</text>
+<text x="248" y="308" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">pyproject, requirements, …</text>
+<text x="582" y="308" fill="#7fd88f" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">use that name</text>
+<path d="M66 326 v10" stroke="#2b3d52" stroke-width="2"/><rect x="40" y="336" width="560" height="48" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="62" y="366" fill="#5ccfe6" font-size="16" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">5</text>
+<text x="92" y="366" fill="#e8eef5" font-size="16" font-weight="600" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Installed?</text>
+<text x="248" y="366" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">files inside .venv</text>
+<text x="582" y="366" fill="#7fd88f" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">use that name</text>
+<path d="M66 384 v10" stroke="#2b3d52" stroke-width="2"/><rect x="40" y="394" width="560" height="48" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="62" y="424" fill="#5ccfe6" font-size="16" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">6</text>
+<text x="92" y="424" fill="#e8eef5" font-size="16" font-weight="600" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Well known?</text>
+<text x="248" y="424" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">about 5,000 packages</text>
+<text x="582" y="424" fill="#7fd88f" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">use that name</text>
+<path d="M66 442 v10" stroke="#2b3d52" stroke-width="2"/><rect x="40" y="452" width="560" height="48" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="62" y="482" fill="#5ccfe6" font-size="16" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">7</text>
+<text x="92" y="482" fill="#e8eef5" font-size="16" font-weight="600" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Shared name?</text>
+<text x="248" y="482" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">google, azure, …</text>
+<text x="582" y="482" fill="#f2b84b" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">ask you, never guess</text>
+<path d="M66 500 v14" stroke="#2b3d52" stroke-width="2"/><rect x="40" y="514" width="560" height="48" rx="10" fill="#162231" stroke="#f2b84b" stroke-width="1.5"/>
+<text x="62" y="544" fill="#f2b84b" font-size="16" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">?</text>
+<text x="92" y="544" fill="#e8eef5" font-size="15" font-weight="600" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Still unknown: guess the same name, then look inside the wheel</text>
+<rect x="650" y="104" width="310" height="454" rx="10" fill="#162231" stroke="#5ccfe6" stroke-width="1.5"/>
+<text x="674" y="140" fill="#5ccfe6" font-size="19" font-weight="700" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Safety guard</text>
+<text x="674" y="164" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">before anything is installed or written</text>
+<circle cx="682" cy="199" r="4" fill="#5ccfe6"/><text x="698" y="204" fill="#e8eef5" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Does the package exist on PyPI?</text>
+<circle cx="682" cy="237" r="4" fill="#5ccfe6"/><text x="698" y="242" fill="#e8eef5" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Is it older than 30 days?</text>
+<circle cx="682" cy="275" r="4" fill="#5ccfe6"/><text x="698" y="280" fill="#e8eef5" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Has PyPI quarantined it?</text>
+<circle cx="682" cy="313" r="4" fill="#5ccfe6"/><text x="698" y="318" fill="#e8eef5" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">One typo from a popular name?</text>
+<circle cx="682" cy="351" r="4" fill="#5ccfe6"/><text x="698" y="356" fill="#e8eef5" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Does it contain what you import?</text>
+<circle cx="682" cy="389" r="4" fill="#5ccfe6"/><text x="698" y="394" fill="#e8eef5" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Is there a safer version?</text>
+<rect x="674" y="430" width="262" height="46" rx="10" fill="#0e1621" stroke="#7fd88f" stroke-width="1.5"/>
+<text x="805" y="459" fill="#7fd88f" font-size="14.5" font-weight="600" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">all fine: shown in the plan</text>
+<rect x="674" y="490" width="262" height="46" rx="10" fill="#0e1621" stroke="#f07178" stroke-width="1.5"/>
+<text x="805" y="519" fill="#f07178" font-size="14.5" font-weight="600" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">otherwise: stopped, with a reason</text>
+<path d="M600 331 L648 331" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+</svg>

@@ -1,37 +1,55 @@
 # Contributing
 
-Thanks for your interest in improving `autodep`.
+Thank you for helping. Small, focused pull requests are the easiest to review.
 
-## Development Setup
+## Set up
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
-```
-
-## Local Checks
+You need Python 3.11 or newer. [uv](https://docs.astral.sh/uv/) is used when present, otherwise pip.
 
 ```bash
-python -m pytest
-python -m py_compile autodep/*.py autodep/core/*.py autodep/adapters/*.py autodep/ui/*.py scripts/venv_setup.py tests/*.py
+git clone https://github.com/iayush-2005/autodep.git
+cd autodep
+make install
 ```
 
-## Contribution Guidelines
+## Work
 
-- Keep safety-first behavior intact.
-- Do not add install behavior that bypasses dependency validation.
-- Do not use `shell=True` for subprocess calls.
-- Keep adapter-specific logic inside adapters.
-- Keep CLI code focused on arguments, confirmation, and presentation.
-- Add focused tests for security-sensitive behavior.
-- Update README or docs when behavior changes.
+```bash
+git switch -c my-change
+make format   # tidy the code
+make check    # everything that GitHub checks
+make pr       # check, push and open the pull request
+```
 
-## Pull Request Checklist
+`make check` stops at the first step that fails: lint, types, tests, licences, and autodep on
+itself. `make help` lists all commands.
 
-- Tests pass locally.
-- New behavior is covered by tests.
-- CLI output remains usable in both Rich and JSON modes.
-- `--dry-run` and `--check-only` remain non-mutating.
-- Documentation is updated when user-facing behavior changes.
+## Rules for the code
+
+- **Never run or import scanned code**, and never start a program except through
+  `safe_subprocess_run` in `core/policy.py`.
+- Changes to a project need a plan that the user sees first.
+- Print text from a project only through `escape()` in `ui/console.py`.
+- Tests may not use the network. `tests/conftest.py` has a pretend PyPI, and real connections fail.
+- Every fix and feature comes with a test. For a safety rule, check that the test fails when you
+  remove the rule.
+- New dependencies need a permissive licence and a good reason.
+- Do not copy code from GPL or AGPL projects.
+
+The structure is explained in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Update the package list
+
+`autodep/data/packages.txt` is generated. With `top-pypi-packages.min.json` from
+[hugovk.dev/top-pypi-packages](https://hugovk.dev/top-pypi-packages/):
+
+```bash
+.venv/bin/python scripts/update_package_data.py top-pypi-packages.min.json
+```
+
+Hand-picked corrections belong in `PACKAGE_MAPPINGS` in `autodep/packages.py`.
+
+## Release
+
+1. Update `__version__` in `autodep/__init__.py` and `CHANGELOG.md`.
+2. Merge the pull request, then tag it: `git tag -a v0.2.0 -m "autodep 0.2.0" && git push origin v0.2.0`.

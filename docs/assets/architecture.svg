@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 608" width="1000" height="608" role="img" aria-labelledby="t d">
+<title id="t">Architecture of autodep</title>
+<desc id="d">Four columns: interface, read only, decide, and change after a yes. Below them the PyPI client, the optional AI helper and your computer.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#93a5b8"/></marker></defs>
+<rect width="1000" height="608" rx="16" fill="#0e1621"/>
+<text x="40" y="50" fill="#e8eef5" font-size="22" font-weight="700" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Architecture</text>
+<text x="40" y="76" fill="#93a5b8" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Left to right: read, decide, ask, change. Only the last column can change anything.</text>
+<rect x="40" y="104" width="216" height="304" rx="10" fill="#162231" stroke="#5ccfe6" stroke-width="1.5"/>
+<text x="58" y="136" fill="#5ccfe6" font-size="17" font-weight="700" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Interface</text>
+<text x="58" y="172" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">cli.py</text>
+<text x="58" y="192" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">flags, exit codes</text>
+<text x="58" y="230" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">ui/session.py</text>
+<text x="58" y="250" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">interactive session</text>
+<text x="58" y="288" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">ui/console.py</text>
+<text x="58" y="308" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">text for people</text>
+<text x="58" y="346" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">ui/ci.py, ui/json.py</text>
+<text x="58" y="366" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">GitHub, SARIF, JSON</text>
+<rect x="276" y="104" width="216" height="304" rx="10" fill="#162231" stroke="#93a5b8" stroke-width="1.5"/>
+<text x="294" y="136" fill="#e8eef5" font-size="17" font-weight="700" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Read only</text>
+<text x="294" y="172" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">scanner.py</text>
+<text x="294" y="192" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">imports, notebooks</text>
+<text x="294" y="230" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">declared.py</text>
+<text x="294" y="250" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">dependency files</text>
+<text x="294" y="288" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">environment.py</text>
+<text x="294" y="308" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">.venv, as files</text>
+<text x="294" y="346" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">core/config.py</text>
+<text x="294" y="366" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">settings</text>
+<path d="M254 256 L274 256" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="512" y="104" width="216" height="304" rx="10" fill="#162231" stroke="#93a5b8" stroke-width="1.5"/>
+<text x="530" y="136" fill="#e8eef5" font-size="17" font-weight="700" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Decide</text>
+<text x="530" y="172" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">import_utils.py</text>
+<text x="530" y="192" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">import to package</text>
+<text x="530" y="230" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">packages.py</text>
+<text x="530" y="250" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">built-in knowledge</text>
+<text x="530" y="288" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">guard.py</text>
+<text x="530" y="308" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">safety checks</text>
+<text x="530" y="346" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">findings.py</text>
+<text x="530" y="366" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">AD001 to AD006</text>
+<path d="M490 256 L510 256" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="748" y="104" width="216" height="304" rx="10" fill="#162231" stroke="#f2b84b" stroke-width="1.5"/>
+<text x="766" y="136" fill="#f2b84b" font-size="17" font-weight="700" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Change, after a yes</text>
+<text x="766" y="172" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">installer.py</text>
+<text x="766" y="192" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">uv or pip</text>
+<text x="766" y="230" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">writer.py</text>
+<text x="766" y="250" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">edit files safely</text>
+<text x="766" y="288" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">core/policy.py</text>
+<text x="766" y="308" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">the only way to start</text>
+<text x="766" y="326" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">another program</text>
+<path d="M726 256 L746 256" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="276" y="452" width="452" height="76" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="296" y="482" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">pypi.py</text>
+<text x="296" y="506" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">public package facts, cached for a day</text>
+<path d="M612 408 L612 450" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="40" y="452" width="216" height="76" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="58" y="482" fill="#e8eef5" font-size="14" font-weight="600" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">ai.py  (off by default)</text>
+<text x="58" y="506" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">suggests, never installs</text>
+<path d="M148 408 L148 450" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="748" y="452" width="216" height="76" rx="10" fill="#162231" stroke="#2b3d52" stroke-width="1.5"/>
+<text x="766" y="482" fill="#e8eef5" font-size="15" font-weight="700" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">Your computer</text>
+<text x="766" y="506" fill="#93a5b8" font-size="13.5" font-weight="400" text-anchor="start" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">.venv and your files</text>
+<path d="M856 408 L856 450" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M20 548 H980" stroke="#2b3d52" stroke-dasharray="5 6"/><text x="148" y="580" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">your model, local or hosted</text>
+<text x="502" y="580" fill="#93a5b8" font-size="14" font-weight="400" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,'DejaVu Sans',sans-serif">pypi.org and files.pythonhosted.org: package names only</text>
+<path d="M148 528 L148 560" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M502 528 L502 560" stroke="#93a5b8" stroke-width="2" fill="none" marker-end="url(#a)"/>
+</svg>

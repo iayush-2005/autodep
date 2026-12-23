@@ -1,41 +1,44 @@
-# Security Policy
+# Security
 
-## Supported Versions
+## Report a problem
 
-`autodep` is pre-1.0. Security fixes are applied to the current mainline
-development version.
+Please do not open a public issue. Use
+[private vulnerability reporting](https://github.com/iayush-2005/autodep/security/advisories/new).
+Include the version (`autodep --version`), your system, and the smallest example that shows the
+problem. You can expect a first answer within a week.
 
-## Reporting a Vulnerability
+Only the newest version receives fixes.
 
-Please report security issues privately through GitHub Security Advisories if
-available, or by contacting the maintainer directly through the repository
-profile.
+## What autodep promises
 
-Please include:
+1. **It never runs the scanned project.** Code, notebooks and `setup.py` are parsed as text.
+   Installed packages are found by reading files in `.venv`, without starting its Python.
+2. **It changes nothing without a plan and a yes.** `--yes` gives that yes in advance. `--check`,
+   `--check-only` and `--dry-run` never change anything.
+3. **It installs only checked names.** Flags, URLs, paths and shell characters cannot reach the
+   installer. Packages that do not exist, are too new, quarantined, lookalikes, or do not contain
+   the import are stopped.
+4. **It installs wheels only**, because building a package runs its code.
+5. **The project cannot lower its own safety.** `require_venv`, `allow`, `force` and lower age
+   limits in project files are ignored, and you are told.
+6. **It stays inside the project.** Links that lead out are neither read nor written.
+7. **It sends package names, nothing else.** See "What leaves the computer" in
+   [docs/DESIGN.md](docs/DESIGN.md).
 
-- affected version or commit
-- operating system and Python version
-- reproduction steps
-- expected vs actual behavior
-- any relevant logs or sample project structure
+## What it cannot promise
 
-## Security Scope
+- **A confirmed install starts the project's `.venv`.** Python runs `.pth` files in an environment
+  when it starts. If a stranger's project came with a ready-made `.venv`, delete it and use
+  `--create-venv`.
+- **An installed package runs once you import it.** The guard lowers the risk. It cannot prove that
+  a package is harmless.
+- **A name can be fake and old.** The age check only stops new ones.
+- **Indirect dependencies are not vetted.** uv and pip choose them. A `cooldown_days` setting
+  covers them too.
+- **Private names have to be listed.** autodep cannot know that `mycompany-tools` is private until
+  you add it to `private`.
 
-Security-sensitive areas include:
+## For maintainers
 
-- dependency spec validation
-- subprocess execution
-- virtual environment policy
-- path traversal and symlink handling
-- scanning behavior for untrusted projects
-- JSON output intended for automation
-
-## Current Safety Guarantees
-
-- Project source is parsed with `ast`; it is not imported or executed during
-  scanning.
-- Install specs are validated before pip is invoked.
-- Pip commands use argument lists only.
-- `shell=True` is not used.
-- Installs require a project-local `.venv` unless `--force` is supplied.
-- `--dry-run` and `--check-only` do not install dependencies.
+CI runs with read-only permissions, actions are pinned to full commit hashes, `uv.lock` pins the
+development tools with hashes, and every dependency's licence is checked.

@@ -1,0 +1,3 @@
+# Dependencies of the sample project.
+requests>=2.32
+pillow>=11

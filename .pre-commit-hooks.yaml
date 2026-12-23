@@ -1,0 +1,7 @@
+- id: autodep
+  name: autodep
+  description: Compare imports with declared dependencies and stop suspicious package names.
+  entry: autodep . --check
+  language: python
+  pass_filenames: false
+  types_or: [python, jupyter, toml, text]

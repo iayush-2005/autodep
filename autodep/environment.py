@@ -28,9 +28,16 @@ class Environment:
     def _distributions(self) -> dict[str, metadata.Distribution]:
         found: dict[str, metadata.Distribution] = {}
         for distribution in metadata.distributions(path=self.folders) if self.folders else []:
-            name = distribution.metadata["Name"] if distribution.metadata else None
-            if name and is_valid_name(name):
-                found.setdefault(canonical(name), distribution)
+            # An interrupted install can leave a damaged entry behind. Python 3.15 raises an
+            # error for an empty one, and older versions return nothing.
+            try:
+                fields = distribution.metadata
+            except FileNotFoundError:
+                continue
+            if not fields or "Name" not in fields or "Version" not in fields:
+                continue
+            if is_valid_name(fields["Name"]):
+                found.setdefault(canonical(fields["Name"]), distribution)
         return found
 
     def version(self, name: str) -> str | None:

@@ -121,3 +121,13 @@ def test_environment_other_kinds_of_metadata(tmp_path: Path) -> None:
     assert environment.modules_of("new") == ["shiny"]
     assert environment.modules_of("editable") == ["work"]
     assert environment.modules_of("bare-name") == ["bare_name"]
+
+
+def test_damaged_packages_in_an_environment_are_skipped(tmp_path: Path) -> None:
+    for name, text in {"empty": "", "no-name": "Version: 1\n", "no-version": "Name: x\n"}.items():
+        info = tmp_path / f"{name}-1.dist-info"
+        info.mkdir()
+        (info / "METADATA").write_text(text, encoding="utf-8")
+    environment = Environment("x", [str(tmp_path)])
+    assert environment.version("x") is None
+    assert environment.providers == {}

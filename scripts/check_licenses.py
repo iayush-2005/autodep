@@ -25,14 +25,14 @@ FORBIDDEN = re.compile(r"\b(A|L)?GPL|\bGNU\b|\bSSPL|\bBUSL|\bNonCommercial\b", r
 
 def licence_of(distribution: metadata.Distribution) -> str:
     fields = distribution.metadata
-    if fields["License-Expression"]:
+    if "License-Expression" in fields:
         return str(fields["License-Expression"])
     classifiers = [
         item.rsplit("::", 1)[-1].strip()
         for item in fields.get_all("Classifier") or []
         if item.startswith("License ::") and not item.endswith("OSI Approved")
     ]
-    text = str(fields["License"] or "").strip()
+    text = str(fields["License"]).strip() if "License" in fields else ""
     return "; ".join(classifiers) or (text.splitlines()[0] if text else "")
 
 

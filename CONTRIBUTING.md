@@ -51,5 +51,8 @@ Hand-picked corrections belong in `PACKAGE_MAPPINGS` in `autodep/packages.py`.
 
 ## Release
 
-1. Update `__version__` in `autodep/__init__.py` and `CHANGELOG.md`.
-2. Merge the pull request, then tag it: `git tag -a v0.2.0 -m "autodep 0.2.0" && git push origin v0.2.0`.
+1. Update `__version__` in `autodep/__init__.py` and add a dated entry to `CHANGELOG.md`.
+2. Merge the pull request and wait until the checks on main are green.
+3. Run `git switch main && git pull && make release`.
+4. Approve the `pypi` step on GitHub. A published version can never be replaced, only followed by
+   a new one.

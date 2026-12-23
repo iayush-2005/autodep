@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="autodep matches import yaml to PyYAML, google.adk to google-adk, and stops the misspelled reqeusts" width="860">
+  <img src="https://raw.githubusercontent.com/iayush-2005/autodep/main/docs/assets/hero.svg" alt="autodep matches import yaml to PyYAML, google.adk to google-adk, and stops the misspelled reqeusts" width="860">
 </p>
 
 <p align="center">
   <a href="https://github.com/iayush-2005/autodep/actions/workflows/ci.yml"><img src="https://github.com/iayush-2005/autodep/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/python-3.11%20to%203.15-3776ab" alt="Python 3.11 to 3.15">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT licence"></a>
+  <a href="https://github.com/iayush-2005/autodep/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT licence"></a>
 </p>
 
 **autodep reads your Python code, works out which packages it really needs, and compares that
@@ -18,7 +18,7 @@ unfamiliar name before it gets near your computer.
 
 ## Quick start
 
-You need Python 3.11 or newer. autodep is not on PyPI yet, so install it from GitHub:
+You need Python 3.11 or newer. Install autodep from GitHub:
 
 ```bash
 uv tool install git+https://github.com/iayush-2005/autodep
@@ -33,7 +33,7 @@ autodep
 ```
 
 <p align="center">
-  <img src="docs/assets/session.svg" alt="A session that lists six problems in a project, explains one of them and shows a file change before asking" width="860">
+  <img src="https://raw.githubusercontent.com/iayush-2005/autodep/main/docs/assets/session.svg" alt="A session that lists six problems in a project, explains one of them and shows a file change before asking" width="860">
 </p>
 
 ## What it does
@@ -116,7 +116,7 @@ repos:
 ## How it decides
 
 <p align="center">
-  <img src="docs/assets/decision.svg" alt="Seven steps of evidence that turn an import into a package, followed by the safety guard" width="860">
+  <img src="https://raw.githubusercontent.com/iayush-2005/autodep/main/docs/assets/decision.svg" alt="Seven steps of evidence that turn an import into a package, followed by the safety guard" width="860">
 </p>
 
 The built-in list was made by reading the file list inside the newest wheel of the 5,000 most
@@ -135,7 +135,7 @@ same list from PyPI by downloading only the end of the wheel. Nothing is unpacke
   match your `private` setting are not sent either.
 - There is no telemetry.
 
-The full list, with its limits, is in [SECURITY.md](SECURITY.md).
+The full list, with its limits, is in [SECURITY.md](https://github.com/iayush-2005/autodep/blob/main/SECURITY.md).
 
 ## AI helper (optional)
 
@@ -192,9 +192,9 @@ comparison in CI.
 
 ## Contributing
 
-`make install`, `make check`, `make pr`. The details are in [CONTRIBUTING.md](CONTRIBUTING.md),
-and the design is explained in [docs/DESIGN.md](docs/DESIGN.md).
+`make install`, `make check`, `make pr`. The details are in [CONTRIBUTING.md](https://github.com/iayush-2005/autodep/blob/main/CONTRIBUTING.md),
+and the design is explained in [docs/DESIGN.md](https://github.com/iayush-2005/autodep/blob/main/docs/DESIGN.md).
 
 ## Licence
 
-[MIT](LICENSE) © Ayush Thakur
+[MIT](https://github.com/iayush-2005/autodep/blob/main/LICENSE) © Ayush Thakur

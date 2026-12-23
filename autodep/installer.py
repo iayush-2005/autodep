@@ -123,7 +123,10 @@ def install_plan(plan: InstallPlan) -> InstallResult:
             result.success = False
             result.failed = list(plan.dependencies)
             result.message = "\n".join(output.splitlines()[-_ERROR_LINES:])
-            if "--only-binary" in command and ("binary" in output or "No matching dist" in output):
+            if "--only-binary" in command and any(
+                text in output
+                for text in ("binary", "No matching dist", "no usable wheels", "no wheels")
+            ):
                 result.message += (
                     "\nautodep installs ready-made wheels only, because building a package runs "
                     "its code. If you trust these packages, add --allow-sdist."

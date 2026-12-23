@@ -159,15 +159,19 @@ def test_running_a_plan(monkeypatch: pytest.MonkeyPatch) -> None:
     assert len(calls) == 1
 
 
-def test_failed_installs_show_why(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    "error",
+    ["No matching distribution found", "Because x==1 has no usable wheels and you require x"],
+)
+def test_failed_installs_show_why(monkeypatch: pytest.MonkeyPatch, error: str) -> None:
     def fail(command: list[str], **_: Any) -> None:
-        raise subprocess.CalledProcessError(1, command, stderr="No matching distribution found")
+        raise subprocess.CalledProcessError(1, command, stderr=error)
 
     monkeypatch.setattr("autodep.core.policy.subprocess.run", fail)
     plan = InstallPlan(["a"], [["pip", "--only-binary", ":all:", "a"]])
     result = installer.install_plan(plan)
     assert not result.success
-    assert "No matching distribution" in result.message
+    assert error in result.message
     assert "--allow-sdist" in result.message
 
 

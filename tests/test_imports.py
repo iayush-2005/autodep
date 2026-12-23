@@ -131,3 +131,12 @@ def test_damaged_packages_in_an_environment_are_skipped(tmp_path: Path) -> None:
     environment = Environment("x", [str(tmp_path)])
     assert environment.version("x") is None
     assert environment.providers == {}
+
+
+def test_notebooks_that_import_each_other() -> None:
+    resolver = Resolver(
+        LocalModules.from_paths(["main.ipynb", "sudokuSolver.ipynb", "numpy.ipynb"])
+    )
+    assert resolver.resolve(use("sudokuSolver", "main.ipynb#cell1")) is None
+    # A notebook does not hide a real package with the same name.
+    assert resolver.resolve(use("numpy", "main.ipynb#cell1")) == ("numpy", KNOWN)

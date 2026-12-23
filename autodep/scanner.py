@@ -197,7 +197,11 @@ def notebook_cells(text: str) -> Iterator[tuple[int, str]]:
         raw = cell.get("source", cell.get("input", ""))
         source = raw if isinstance(raw, str) else "".join(raw or [])
         lines = source.splitlines()
-        first = next((line.strip() for line in lines if line.strip()), "")
+        first = next((line for line in lines if line.strip()), "")
+        # Jupyter removes the indentation of the first line from the whole cell.
+        indent = first[: len(first) - len(first.lstrip())]
+        lines = [line.removeprefix(indent) for line in lines]
+        first = first.strip()
         if first.startswith("%%") and first.split()[0] not in {"%%time", "%%timeit", "%%capture"}:
             continue  # %%bash, %%html, ... are other languages
         yield number, "\n".join(_blank_magic(line) for line in lines)

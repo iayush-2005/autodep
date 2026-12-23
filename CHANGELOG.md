@@ -46,6 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and versions 
 - Packages with a folder called `env`, `build` or `dist` were only partly scanned.
 - `--json --yes` mixed log lines into the JSON.
 - `--force` could install into the system Python instead of the active environment.
+- Notebooks that import each other are recognised, and indented cells are read completely.
 - A half-finished install inside `.venv` no longer causes a crash.
 - `scripts/venv_setup.py` and the start scripts did not work without a prepared environment.
 

@@ -1,6 +1,6 @@
 # The same checks run here and on GitHub (see .github/workflows/ci.yml).
 .DEFAULT_GOAL := help
-.PHONY: help install run format lint types test licenses self check pr release protect clean
+.PHONY: help install run format lint types test licenses self check pr merge tool release protect clean
 
 UV := $(shell command -v uv 2>/dev/null)
 PY := .venv/bin/python
@@ -45,6 +45,12 @@ check: lint types test licenses self ## Run everything, one step after the other
 
 pr: ## Run every check, push this branch and open a pull request
 	@sh scripts/open_pr.sh
+
+merge: ## Wait for the checks on GitHub, merge the pull request and update main
+	@sh scripts/merge_pr.sh
+
+tool: ## Install the autodep command from this folder, for use anywhere (needs uv)
+	uv tool install --force --reinstall .
 
 release: ## Tag main and start a release (GitHub asks before publishing)
 	@sh scripts/release.sh

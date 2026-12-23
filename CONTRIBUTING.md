@@ -19,6 +19,7 @@ git switch -c my-change
 make format   # tidy the code
 make check    # everything that GitHub checks
 make pr       # check, push and open the pull request
+make merge    # maintainers: wait for the checks, merge and update main
 ```
 
 `make check` stops at the first step that fails: lint, types, tests, licences, and autodep on

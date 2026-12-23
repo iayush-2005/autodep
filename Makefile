@@ -1,34 +1,54 @@
-# Makefile for autodep reboot
+# The same checks run here and on GitHub (see .github/workflows/ci.yml).
+.DEFAULT_GOAL := help
+.PHONY: help install run format lint types test licenses self check pr protect clean
 
-VENV = .venv
-PYTHON = $(VENV)/bin/python
-PIP = $(VENV)/bin/pip
+UV := $(shell command -v uv 2>/dev/null)
+PY := .venv/bin/python
 
-.PHONY: help install run test format clean
+help: ## Show this list
+	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
 
-help:
-	@echo "📦 autodep Makefile"
-	@echo "make install   - Setup venv and install dependencies"
-	@echo "make run       - Run the CLI"
-	@echo "make test      - Run tests"
-	@echo "make format    - Format code (black)"
-	@echo "make clean     - Remove artifacts"
+install: ## Create .venv with autodep and the development tools
+ifdef UV
+	uv sync
+else
+	python3 -m venv .venv
+	$(PY) -m pip install --quiet --upgrade pip
+	$(PY) -m pip install --quiet --editable . --group dev
+endif
 
-install:
-	python3 -m venv $(VENV)
-	$(PIP) install --upgrade pip
-	$(PIP) install -r requirements.txt
-	$(PIP) install -r requirements-dev.txt
-	$(PIP) install -e .
+run: ## Open the interactive session
+	$(PY) -m autodep
 
-run:
-	$(PYTHON) launch.py
+format: ## Tidy the code
+	$(PY) -m ruff check --fix .
+	$(PY) -m ruff format .
 
-test:
-	$(PYTHON) -m pytest tests/
+lint: ## Check style, common bugs and security patterns
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
 
-format:
-	$(PYTHON) -m black autodep/ tests/
+types: ## Check types
+	$(PY) -m mypy
 
-clean:
-	rm -rf $(VENV) __pycache__ */__pycache__ *.egg-info .pytest_cache
+test: ## Run the tests with coverage (works offline)
+	$(PY) -m pytest --cov --cov-report=term:skip-covered
+
+licenses: ## Check that every dependency has a permissive licence
+	$(PY) scripts/check_licenses.py
+
+self: ## Let autodep check itself
+	$(PY) -m autodep . --check --strict
+
+check: lint types test licenses self ## Run everything, one step after the other
+	@echo "All checks passed."
+
+pr: ## Run every check, push this branch and open a pull request
+	@sh scripts/open_pr.sh
+
+protect: ## Protect main: pull request and green checks required (run once)
+	gh api --method POST repos/{owner}/{repo}/rulesets --input .github/ruleset.json
+
+clean: ## Remove .venv and generated files
+	rm -rf .venv build dist .pytest_cache .mypy_cache .ruff_cache .coverage *.egg-info
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +

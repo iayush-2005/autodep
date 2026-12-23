@@ -1,0 +1,24 @@
+name: Something is wrong
+description: autodep crashed, reported something false, or missed something
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Smallest example
+      description: The import line and the dependency file are often enough. Remove private names first.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      placeholder: autodep 0.2.0, Python 3.14, Ubuntu 26.04
+    validations:
+      required: true
